@@ -132,6 +132,21 @@ describe('project smoke checks', () => {
     assert.match(loadingState, /animate-spin/);
   });
 
+  it('keeps the mobile app navigation accessible and base-aware', () => {
+    const mobileNavPath = 'src/components/app/MobileAppNav.astro';
+    const mobileNav = readText(mobileNavPath);
+    const layout = readText('src/layouts/BaseLayout.astro');
+
+    assert.equal(existsSync(join(root, mobileNavPath)), true, `${mobileNavPath} should exist`);
+    assert.match(layout, /MobileAppNav/);
+    assert.match(layout, /viewport-fit=cover/);
+    assert.match(layout, /id="main-content"/);
+    assert.match(mobileNav, /getLocalizedPath/);
+    assert.match(mobileNav, /aria-current/);
+    assert.match(mobileNav, /appNav\.trips/);
+    assert.doesNotMatch(mobileNav, /href="\//);
+  });
+
   it('keeps the authenticated AI client modules available', () => {
     [
       'src/lib/ai/authenticated-api-client.ts',

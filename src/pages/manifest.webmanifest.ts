@@ -20,9 +20,15 @@ export function GET() {
     categories: ['travel', 'productivity', 'utilities'],
     icons: [
       {
-        src: withBasePath('favicon.svg'),
-        sizes: 'any',
-        type: 'image/svg+xml',
+        src: withBasePath('web-app-manifest-192x192.png'),
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'any maskable',
+      },
+      {
+        src: withBasePath('web-app-manifest-512x512.png'),
+        sizes: '512x512',
+        type: 'image/png',
         purpose: 'any maskable',
       },
     ],

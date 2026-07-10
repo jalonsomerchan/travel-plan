@@ -106,6 +106,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/components/app/AppActionsMenu.astro`: menu de acciones genericas.
 - `src/components/app/AppBackButton.astro`: boton de vuelta compatible con rutas localizadas.
 - `src/components/app/AppSectionNav.astro`: navegacion entre secciones de app.
+- `src/components/app/MobileAppNav.astro`: barra de pestanas inferior para navegar por las vistas principales en movil.
 - `src/components/app/DashboardSectionNav.astro`: navegacion del dashboard.
 - `src/components/app/TripSectionNav.astro`: navegacion dentro de un viaje.
 - `src/components/app/TripNavigationTopbar.astro`: barra superior contextual de viaje.

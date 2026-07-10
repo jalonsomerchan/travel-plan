@@ -3,6 +3,7 @@ import Container from './Container.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { localeLabels, siteConfig, type Locale } from '../config/site';
 import { getAlternateLocales, getLocalizedPath, useTranslations } from '../i18n/ui';
+import { stripBasePath, withBasePath } from '../utils/paths';
 
 interface Props {
   locale: Locale;
@@ -14,22 +15,25 @@ const homeUrl = getLocalizedPath('/', locale);
 const dashboardUrl = getLocalizedPath('/app/', locale);
 const globalCalendarUrl = getLocalizedPath('/app/calendar/all/', locale);
 const alternateLocales = getAlternateLocales(locale);
+const currentPath = stripBasePath(Astro.url.pathname).replace(/\/$/, '') || '/';
+const normalizePath = (path: string) => stripBasePath(path).replace(/\/$/, '') || '/';
+const isHome = currentPath === normalizePath(homeUrl);
+const isDashboard = currentPath.startsWith(normalizePath(dashboardUrl));
+const isCalendar = currentPath.startsWith(normalizePath(globalCalendarUrl));
 ---
 
-<header class="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface)_84%,transparent)] backdrop-blur-xl">
-  <Container class="py-3 md:flex md:items-center md:justify-between md:py-4">
+<header class="site-header sticky top-0 z-40 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface)_84%,transparent)] backdrop-blur-xl" data-site-header>
+  <Container class="site-header__container py-3 md:flex md:items-center md:justify-between md:py-4">
     <div class="flex items-center justify-between gap-4">
-      <a class="flex min-w-0 items-center gap-3 font-semibold tracking-tight text-[var(--color-text)]" href={homeUrl}>
-        <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-primary)] text-lg font-black text-[var(--color-primary-contrast)] shadow-[var(--shadow-sm)]">
-          TP
-        </span>
+      <a class="site-brand flex min-w-0 items-center gap-3 font-semibold tracking-tight text-[var(--color-text)]" href={homeUrl} aria-current={isHome ? 'page' : undefined}>
+        <img class="site-brand__icon h-11 w-11 shrink-0 rounded-[0.95rem] shadow-[var(--shadow-xs)]" src={withBasePath('apple-touch-icon.png')} width="44" height="44" alt="" />
         <span class="flex min-w-0 flex-col">
           <span>{siteConfig.name}</span>
-          <span class="truncate text-xs font-medium text-[var(--color-text-soft)]">{t('nav.tagline')}</span>
+          <span class="site-brand__tagline truncate text-xs font-medium text-[var(--color-text-soft)]">{t('nav.tagline')}</span>
         </span>
       </a>
 
-      <details class="group relative md:hidden">
+      <details class="site-menu group relative md:hidden" data-site-menu>
         <summary
           aria-label={t('nav.main')}
           class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-[var(--color-text)] shadow-[var(--shadow-xs)] transition hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-soft)]"
@@ -43,9 +47,9 @@ const alternateLocales = getAlternateLocales(locale);
         </summary>
         <div class="absolute right-0 top-[calc(100%+0.75rem)] grid min-w-64 gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-raised)] p-3 shadow-[var(--shadow-md)]">
           <nav aria-label={t('nav.main')} class="grid gap-1 text-sm font-semibold text-[var(--color-text-muted)]">
-            <a class="rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={homeUrl}>{t('nav.home')}</a>
-            <a class="rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={dashboardUrl}>{t('nav.dashboard')}</a>
-            <a class="rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={globalCalendarUrl}>{t('nav.calendar')}</a>
+            <a class="rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={homeUrl} aria-current={isHome ? 'page' : undefined}>{t('nav.home')}</a>
+            <a class="rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={dashboardUrl} aria-current={isDashboard && !isCalendar ? 'page' : undefined}>{t('nav.dashboard')}</a>
+            <a class="rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={globalCalendarUrl} aria-current={isCalendar ? 'page' : undefined}>{t('nav.calendar')}</a>
           </nav>
           <div class="flex items-center justify-between gap-2 border-t border-[var(--color-border)] pt-3">
             <div class="flex items-center gap-2">
@@ -67,9 +71,9 @@ const alternateLocales = getAlternateLocales(locale);
 
     <div class="hidden items-center gap-3 md:flex">
       <nav aria-label={t('nav.main')} class="flex flex-wrap items-center gap-2 text-sm text-[var(--color-text-muted)]">
-        <a class="rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={homeUrl}>{t('nav.home')}</a>
-        <a class="rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={dashboardUrl}>{t('nav.dashboard')}</a>
-        <a class="rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={globalCalendarUrl}>{t('nav.calendar')}</a>
+        <a class="rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={homeUrl} aria-current={isHome ? 'page' : undefined}>{t('nav.home')}</a>
+        <a class="rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={dashboardUrl} aria-current={isDashboard && !isCalendar ? 'page' : undefined}>{t('nav.dashboard')}</a>
+        <a class="rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={globalCalendarUrl} aria-current={isCalendar ? 'page' : undefined}>{t('nav.calendar')}</a>
       </nav>
       <div class="flex items-center gap-2">
         {alternateLocales.map((alternateLocale) => (
@@ -86,3 +90,18 @@ const alternateLocales = getAlternateLocales(locale);
     </div>
   </Container>
 </header>
+
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('[data-site-menu]').forEach((menu) => {
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => menu.removeAttribute('open'));
+    });
+
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        menu.removeAttribute('open');
+        menu.querySelector<HTMLElement>('summary')?.focus();
+      }
+    });
+  });
+</script>

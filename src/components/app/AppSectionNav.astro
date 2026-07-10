@@ -1,5 +1,8 @@
 ---
+import { stripBasePath } from '../../utils/paths';
+
 interface NavItem {
+  dataKey?: string;
   href: string;
   hidden?: boolean;
   id?: string;
@@ -8,17 +11,25 @@ interface NavItem {
 
 interface Props {
   ariaLabel: string;
+  class?: string;
   items: NavItem[];
 }
 
-const { ariaLabel, items } = Astro.props;
+const { ariaLabel, class: className = '', items } = Astro.props;
+const currentPath = stripBasePath(Astro.url.pathname).replace(/\/$/, '');
 ---
 
-<nav aria-label={ariaLabel} class="app-section-nav">
+<nav aria-label={ariaLabel} class:list={['app-section-nav', className]}>
   <ol>
     {items.map((item) => (
       <li>
-        <a hidden={item.hidden} href={item.href} id={item.id}>
+        <a
+          hidden={item.hidden}
+          href={item.href}
+          id={item.id}
+          data-app-nav-key={item.dataKey}
+          aria-current={currentPath === stripBasePath(item.href).replace(/\/$/, '') ? 'page' : undefined}
+        >
           {item.label}
         </a>
       </li>

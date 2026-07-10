@@ -245,7 +245,7 @@ function renderTripsError(locale: Locale) {
 function renderInviteCount(locale: Locale, count: number) {
   const t = getPageTranslator(locale);
   const target = document.querySelector<HTMLElement>('[data-dashboard-invite-count]');
-  const link = document.querySelector<HTMLElement>('#dashboard-invites-link');
+  const links = document.querySelectorAll<HTMLElement>('[data-app-nav-key="invites"]');
 
   if (target) {
     target.hidden = count === 0;
@@ -255,9 +255,9 @@ function renderInviteCount(locale: Locale, count: number) {
       : '';
   }
 
-  if (link) {
+  links.forEach((link) => {
     link.textContent = count > 0 ? t('dashboard.goInvitesWithCount').replace('{count}', String(count)) : t('dashboard.goInvites');
-  }
+  });
 }
 
 function renderInvitesError(locale: Locale) {
@@ -320,14 +320,16 @@ function logInvitesPermissionError(user: User | null) {
 export function mountDashboardPage({ locale }: { locale: Locale }) {
   const signOutButton = document.querySelector<HTMLElement>('#sign-out-button');
   const createTripLink = document.querySelector<HTMLAnchorElement>('#dashboard-create-trip-link');
-  const invitesLink = document.querySelector<HTMLAnchorElement>('#dashboard-invites-link');
+  const invitesLinks = document.querySelectorAll<HTMLAnchorElement>('[data-app-nav-key="invites"]');
   const subscriptions = createSubscriptionScope();
   const checklistSubscriptions = createSubscriptionScope();
   if (!ensureFirebaseReady(locale)) return;
   initListViewMode(locale);
   bindSignOut(signOutButton, locale);
   if (createTripLink) createTripLink.href = getAppUrl(locale, 'trip-create');
-  if (invitesLink) invitesLink.href = getAppUrl(locale, 'trip-invites');
+  invitesLinks.forEach((link) => {
+    link.href = getAppUrl(locale, 'trip-invites');
+  });
 
   dashboardDebugState.enabled = isDashboardDebugEnabled();
   let sessionRequest = 0;

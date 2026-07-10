@@ -34,6 +34,9 @@ describe('PWA offline support', () => {
     assert.match(manifest, /purpose: 'any maskable'/);
     assert.match(manifest, /getBasePath/);
     assert.match(manifest, /withBasePath/);
+    assert.match(manifest, /web-app-manifest-192x192\.png/);
+    assert.match(manifest, /web-app-manifest-512x512\.png/);
+    assert.doesNotMatch(manifest, /favicon\.svg/);
   });
 
   it('registers a base-aware service worker', () => {

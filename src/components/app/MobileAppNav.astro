@@ -1,0 +1,42 @@
+---
+import type { Locale } from '../../config/site';
+import { getLocalizedPath, useTranslations } from '../../i18n/ui';
+import { stripBasePath } from '../../utils/paths';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const currentPath = stripBasePath(Astro.url.pathname).replace(/\/$/, '');
+const items = [
+  { href: getLocalizedPath('/app/', locale), key: 'trips', label: t('appNav.trips') },
+  { href: getLocalizedPath('/app/today/', locale), key: 'today', label: t('appNav.today') },
+  { href: getLocalizedPath('/app/checklists/', locale), key: 'checklists', label: t('appNav.checklists') },
+  { href: getLocalizedPath('/app/calendar/all/', locale), key: 'calendar', label: t('calendar.breadcrumb') },
+  { href: getLocalizedPath('/app/trip-invites/', locale), key: 'invites', label: t('dashboard.goInvites') },
+];
+const specialPaths = items.slice(1).map((item) => stripBasePath(item.href).replace(/\/$/, ''));
+const isActive = (key: string, href: string) => {
+  const path = stripBasePath(href).replace(/\/$/, '');
+
+  if (key === 'trips') {
+    return specialPaths.every((specialPath) => !currentPath.startsWith(specialPath));
+  }
+
+  return currentPath.startsWith(path);
+};
+---
+
+<nav class="mobile-app-nav" aria-label={t('nav.main')}>
+  {items.map((item) => (
+    <a
+      href={item.href}
+      data-app-nav-key={item.key}
+      aria-current={isActive(item.key, item.href) ? 'page' : undefined}
+    >
+      <span>{item.label}</span>
+    </a>
+  ))}
+</nav>

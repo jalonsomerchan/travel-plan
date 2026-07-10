@@ -16,7 +16,7 @@ const t = useTranslations(locale);
 const dashboardUrl = getLocalizedPath('/app/', locale);
 const checklistsUrl = getLocalizedPath('/app/checklists/', locale);
 const tripCreateUrl = getLocalizedPath('/app/trip-create/', locale);
-const dashboardTitle = locale === 'es' ? 'Bienvenido a TravelPlan' : 'Welcome to TravelPlan';
+const dashboardTitle = t('dashboard.title');
 ---
 
 <BaseLayout title={t('dashboard.metaTitle')} description={t('dashboard.metaDescription')} locale={locale}>
