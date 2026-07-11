@@ -43,15 +43,24 @@ describe('Firebase shared data cache', () => {
     assert.match(trips, /clearCachedTrip\(invite\.tripId\)/);
   });
 
-  it('uses cached trip plans as initial values and invalidates them on mutations', () => {
+  it('uses cached trip plans as initial values and publishes optimistic mutations', () => {
     const plans = readText('src/lib/firebase/plans.ts');
+    const liveState = readText('src/lib/firebase/plan-live-state.ts');
+    const sources = `${plans}\n${liveState}`;
 
-    assert.match(plans, /getCachedTripPlans/);
-    assert.match(plans, /setCachedTripPlans/);
-    assert.match(plans, /clearCachedTripPlans/);
-    assert.match(plans, /queueMicrotask\(\(\) => callback\(cachedPlans\)\)/);
+    assert.match(sources, /getCachedTripPlans/);
+    assert.match(sources, /setCachedTripPlans/);
+    assert.match(sources, /clearCachedTripPlans/);
+    assert.match(plans, /queueMicrotask\(\(\) =>/);
+    assert.match(plans, /isActive/);
     assert.match(plans, /shouldUseSnapshot/);
-    assert.match(plans, /clearCachedTripPlans\(tripId\)/);
+    assert.match(liveState, /tripPlanSubscribers/);
+    assert.match(liveState, /publishTripPlans/);
+    assert.match(liveState, /rollbackOptimisticPlans/);
+    assert.match(plans, /upsertCachedPlan\(tripId, inputToPlanRecord\(planId, input\)\)/);
+    assert.match(plans, /upsertCachedPlan\(tripId, plan\)/);
+    assert.match(plans, /removeCachedPlan\(tripId, planId\)/);
+    assert.match(sources, /clearCachedTripPlans\(tripId\)/);
   });
 
   it('ignores stale cached snapshots online for checklist and luggage data', () => {
@@ -84,6 +93,8 @@ describe('Firebase shared data cache', () => {
     assert.match(docs, /Safari iOS|iPhone/);
     assert.match(docs, /online/);
     assert.match(docs, /offline/);
+    assert.match(docs, /optimista/);
+    assert.match(docs, /pestañas abiertas/);
     assert.match(docs, /createSubscriptionScope/);
   });
 });

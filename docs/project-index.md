@@ -211,6 +211,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/lib/firebase/subscription-scope.ts`: control de suscripciones activas.
 - `src/lib/firebase/snapshot-freshness.ts`: frescura y origen de snapshots.
 - `src/lib/firebase/shared-data-cache.ts`: cache compartida de datos leidos.
+- `src/lib/firebase/plan-live-state.ts`: estado optimista y publicación local de cambios de planes para las vistas activas.
 - `src/lib/firebase/trip-rest.ts`: operaciones REST auxiliares de viajes.
 - `src/lib/firebase/trip-reads.ts`: lecturas de viajes.
 - `src/lib/firebase/trips.ts`: escrituras y operaciones principales de viajes.

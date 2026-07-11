@@ -15,9 +15,12 @@ Evitar estados vacíos y trabajo repetido al navegar entre vistas que usan los m
 - Cuando el navegador está offline, la caché persistente se puede usar aunque sea antigua, porque actúa como respaldo explícito sin conexión.
 - Solo guarda datos normalizados que ya se usan en la UI.
 - Se limpia al cambiar de usuario o cerrar sesión.
-- Se invalida al crear, editar o borrar planes.
+- Las creaciones, ediciones y borrados de planes actualizan primero la caché de forma optimista y notifican a todas las suscripciones activas de la página.
+- Si Firestore rechaza una escritura optimista, se restaura el valor anterior; el siguiente snapshot sigue siendo la fuente de verdad definitiva.
+- Las mutaciones sin un valor cacheado seguro invalidan la caché cuando corresponde.
 - Se invalida al crear, editar o aceptar invitaciones que cambian datos de viaje.
 - Las suscripciones pueden emitir primero el valor cacheado y después actualizarlo con el snapshot de Firestore.
+- Los snapshots de Firestore mantienen sincronizadas las demás vistas y pestañas abiertas; la caché permite conservar esa misma versión al navegar entre rutas.
 - Las páginas que solo necesitan contexto inicial pueden usar lecturas puntuales cacheadas en lugar de listeners permanentes.
 
 ## Límites

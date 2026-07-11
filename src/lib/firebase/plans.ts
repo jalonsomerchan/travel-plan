@@ -13,10 +13,13 @@ import type { PlanInput, PlanRecord } from '../app/models';
 import { normalizePlanLinks } from '../app/plan-links';
 import { getFirebaseDb } from './config';
 import {
-  clearCachedTripPlans,
-  getCachedTripPlans,
-  setCachedTripPlans,
-} from './shared-data-cache';
+  publishTripPlans,
+  removeCachedPlan,
+  rollbackOptimisticPlans,
+  subscribeToPublishedTripPlans,
+  upsertCachedPlan,
+} from './plan-live-state';
+import { clearCachedTripPlans, getCachedTripPlans } from './shared-data-cache';
 import { shouldUseSnapshot } from './snapshot-freshness';
 
 const optionalPlanFields = ['locationName', 'locationLat', 'locationLng', 'date', 'time', 'aiGuide'] as const;
@@ -61,14 +64,6 @@ function mapPlanRecord(snapshot: { id: string; data: () => Record<string, unknow
   };
 }
 
-function sortPlans(plans: PlanRecord[]) {
-  return [...plans].sort((left, right) =>
-    `${left.date ?? '9999-99-99'}${left.time ?? '99:99'}`.localeCompare(
-      `${right.date ?? '9999-99-99'}${right.time ?? '99:99'}`,
-    ),
-  );
-}
-
 function inputToPlanRecord(id: string, input: PlanInput): PlanRecord {
   return {
     id,
@@ -91,20 +86,6 @@ function inputToPlanRecord(id: string, input: PlanInput): PlanRecord {
   };
 }
 
-function upsertCachedPlan(tripId: string, plan: PlanRecord) {
-  const cachedPlans = getCachedTripPlans(tripId);
-
-  if (!cachedPlans) {
-    return;
-  }
-
-  const nextPlans = cachedPlans.some((cachedPlan) => cachedPlan.id === plan.id)
-    ? cachedPlans.map((cachedPlan) => (cachedPlan.id === plan.id ? plan : cachedPlan))
-    : [...cachedPlans, plan];
-
-  setCachedTripPlans(tripId, sortPlans(nextPlans));
-}
-
 function reportQueuedPlanWrite(error: unknown) {
   console.error('queuedPlanWrite', error);
 }
@@ -113,26 +94,36 @@ export function subscribeTripPlans(tripId: string, callback: (plans: PlanRecord[
   const db = getFirebaseDb();
   const plansRef = collection(db, 'trips', tripId, 'plans');
   const cachedPlans = getCachedTripPlans(tripId);
+  const unsubscribePublished = subscribeToPublishedTripPlans(tripId, callback);
+  let isActive = true;
 
   if (cachedPlans) {
-    queueMicrotask(() => callback(cachedPlans));
+    queueMicrotask(() => {
+      if (isActive) {
+        callback(getCachedTripPlans(tripId) ?? cachedPlans);
+      }
+    });
   }
 
-  return onSnapshot(
+  const unsubscribeSnapshot = onSnapshot(
     plansRef,
     (snapshot) => {
       if (!shouldUseSnapshot(snapshot)) {
         return;
       }
 
-      const plans = sortPlans(snapshot.docs.map(mapPlanRecord));
-      setCachedTripPlans(tripId, plans);
-      callback(plans);
+      publishTripPlans(tripId, snapshot.docs.map(mapPlanRecord));
     },
     (error) => {
       console.error('subscribeTripPlans', error);
     },
   );
+
+  return () => {
+    isActive = false;
+    unsubscribeSnapshot();
+    unsubscribePublished();
+  };
 }
 
 export function subscribePlan(
@@ -156,7 +147,16 @@ export function subscribePlan(
         return;
       }
 
-      callback(snapshot.exists() ? mapPlanRecord(snapshot) : null);
+      if (!snapshot.exists()) {
+        removeCachedPlan(tripId, planId);
+        callback(null);
+        return;
+      }
+
+      const plan = mapPlanRecord(snapshot);
+
+      upsertCachedPlan(tripId, plan);
+      callback(plan);
     },
     (error) => {
       console.error('subscribePlan', error);
@@ -180,40 +180,60 @@ export async function createPlan(tripId: string, input: PlanInput) {
 export function queueCreatePlan(tripId: string, input: PlanInput) {
   const db = getFirebaseDb();
   const planRef = doc(collection(db, 'trips', tripId, 'plans'));
+  const previousPlans = getCachedTripPlans(tripId);
+  const optimisticPlans = upsertCachedPlan(tripId, inputToPlanRecord(planRef.id, input));
 
-  upsertCachedPlan(tripId, inputToPlanRecord(planRef.id, input));
   void setDoc(planRef, {
     ...getPlanCreateData(input),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
-  }).catch(reportQueuedPlanWrite);
+  }).catch((error) => {
+    rollbackOptimisticPlans(tripId, previousPlans, optimisticPlans);
+    reportQueuedPlanWrite(error);
+  });
 
   return planRef.id;
 }
 
 export async function updatePlan(tripId: string, planId: string, input: PlanInput) {
   const db = getFirebaseDb();
+  const previousPlans = getCachedTripPlans(tripId);
+  const optimisticPlans = upsertCachedPlan(tripId, inputToPlanRecord(planId, input));
 
-  await updateDoc(doc(db, 'trips', tripId, 'plans', planId), {
-    ...getPlanUpdateData(input),
-    updatedAt: serverTimestamp(),
-  });
-  clearCachedTripPlans(tripId);
+  try {
+    await updateDoc(doc(db, 'trips', tripId, 'plans', planId), {
+      ...getPlanUpdateData(input),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    rollbackOptimisticPlans(tripId, previousPlans, optimisticPlans);
+    throw error;
+  }
 }
 
 export function queueUpdatePlan(tripId: string, planId: string, input: PlanInput) {
   const db = getFirebaseDb();
+  const previousPlans = getCachedTripPlans(tripId);
+  const optimisticPlans = upsertCachedPlan(tripId, inputToPlanRecord(planId, input));
 
-  upsertCachedPlan(tripId, inputToPlanRecord(planId, input));
   void updateDoc(doc(db, 'trips', tripId, 'plans', planId), {
     ...getPlanUpdateData(input),
     updatedAt: serverTimestamp(),
-  }).catch(reportQueuedPlanWrite);
+  }).catch((error) => {
+    rollbackOptimisticPlans(tripId, previousPlans, optimisticPlans);
+    reportQueuedPlanWrite(error);
+  });
 }
 
 export async function deletePlan(tripId: string, planId: string) {
   const db = getFirebaseDb();
+  const previousPlans = getCachedTripPlans(tripId);
+  const optimisticPlans = removeCachedPlan(tripId, planId);
 
-  await deleteDoc(doc(db, 'trips', tripId, 'plans', planId));
-  clearCachedTripPlans(tripId);
+  try {
+    await deleteDoc(doc(db, 'trips', tripId, 'plans', planId));
+  } catch (error) {
+    rollbackOptimisticPlans(tripId, previousPlans, optimisticPlans);
+    throw error;
+  }
 }

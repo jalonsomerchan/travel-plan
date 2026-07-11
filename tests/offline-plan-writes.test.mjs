@@ -18,7 +18,9 @@ describe('offline plan writes', () => {
     assert.match(plans, /export function queueUpdatePlan/);
     assert.match(plans, /upsertCachedPlan/);
     assert.match(plans, /reportQueuedPlanWrite/);
-    assert.match(plans, /\.catch\(reportQueuedPlanWrite\)/);
+    assert.match(plans, /\.catch\(\(error\) =>/);
+    assert.match(plans, /rollbackOptimisticPlans\(tripId, previousPlans, optimisticPlans\)/);
+    assert.match(plans, /reportQueuedPlanWrite\(error\)/);
     assert.match(plans, /return planRef\.id/);
   });
 

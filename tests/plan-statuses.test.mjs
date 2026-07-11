@@ -26,6 +26,7 @@ describe('plan statuses', () => {
 
   it('renders the compact plan card actions for proposed, pending and completed states', () => {
     const tripPage = readText('src/scripts/pages/trip.ts');
+    const liveState = readText('src/lib/firebase/plan-live-state.ts');
 
     assert.match(tripPage, /trip\.planCard\.markProposed/);
     assert.match(tripPage, /trip\.planCard\.markPending/);
@@ -37,6 +38,8 @@ describe('plan statuses', () => {
     assert.match(tripPage, /trip\.planCard\.distance/);
     assert.match(tripPage, /renderPlanStatusIndicator\(locale, plan\.status\)/);
     assert.match(tripPage, /trip\.planCard\.statusTooltip/);
+    assert.match(liveState, /publishTripPlans\(tripId, nextPlans\)/);
+    assert.match(liveState, /rollbackOptimisticPlans/);
   });
 
   it('keeps plan cards mobile-safe with long links in text', () => {
