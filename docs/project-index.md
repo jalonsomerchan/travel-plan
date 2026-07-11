@@ -87,6 +87,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 
 - `src/layouts/BaseLayout.astro`: estructura HTML base, SEO, Open Graph, tema, header y footer.
 - `src/styles/global.css`: tokens globales, resets, utilidades y estilos compartidos.
+- `src/styles/app-shell.css`: acabado visual, carga percibida y adaptación móvil de la zona de aplicación.
 - `src/styles/pwa-status.css`: estilos especificos del estado de conexion PWA.
 - `src/utils/paths.ts`: helpers para construir rutas y assets compatibles con `base`.
 

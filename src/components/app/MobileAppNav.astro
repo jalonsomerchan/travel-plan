@@ -36,7 +36,8 @@ const isActive = (key: string, href: string) => {
       data-app-nav-key={item.key}
       aria-current={isActive(item.key, item.href) ? 'page' : undefined}
     >
-      <span>{item.label}</span>
+      <span class="mobile-app-nav__selection" aria-hidden="true"></span>
+      <span class="mobile-app-nav__label">{item.label}</span>
     </a>
   ))}
 </nav>

@@ -141,6 +141,7 @@ Reglas obligatorias:
 - No envolver el contenido principal en otra card hermana si puede ir dentro del mismo shell.
 - Si hay varias zonas, separarlas con bordes, grids internas o bloques secundarios dentro del `AppShell`.
 - Solo se permiten varias cards grandes si existe una razón funcional clara y está pedida explícitamente.
+- Las rutas de aplicación no renderizan el pie público: usan una cabecera compacta y, en móvil, la navegación inferior compartida.
 
 Patrón correcto:
 

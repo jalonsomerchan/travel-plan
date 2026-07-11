@@ -7,9 +7,10 @@ import { stripBasePath, withBasePath } from '../utils/paths';
 
 interface Props {
   locale: Locale;
+  appMode?: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, appMode = false } = Astro.props;
 const t = useTranslations(locale);
 const homeUrl = getLocalizedPath('/', locale);
 const dashboardUrl = getLocalizedPath('/app/', locale);
@@ -19,14 +20,23 @@ const currentPath = stripBasePath(Astro.url.pathname).replace(/\/$/, '') || '/';
 const normalizePath = (path: string) => stripBasePath(path).replace(/\/$/, '') || '/';
 const isHome = currentPath === normalizePath(homeUrl);
 const isDashboard = currentPath.startsWith(normalizePath(dashboardUrl));
+const isDashboardHome = currentPath === normalizePath(dashboardUrl);
 const isCalendar = currentPath.startsWith(normalizePath(globalCalendarUrl));
+const brandUrl = appMode ? dashboardUrl : homeUrl;
+const isBrandCurrent = appMode ? isDashboardHome : isHome;
 ---
 
-<header class="site-header sticky top-0 z-40 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface)_84%,transparent)] backdrop-blur-xl" data-site-header>
+<header
+  class:list={[
+    'site-header sticky top-0 z-40 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface)_84%,transparent)] backdrop-blur-xl',
+    appMode && 'site-header--app',
+  ]}
+  data-site-header
+>
   <Container class="site-header__container py-3 md:flex md:items-center md:justify-between md:py-4">
     <div class="flex items-center justify-between gap-4">
-      <a class="site-brand flex min-w-0 items-center gap-3 font-semibold tracking-tight text-[var(--color-text)]" href={homeUrl} aria-current={isHome ? 'page' : undefined}>
-        <img class="site-brand__icon h-11 w-11 shrink-0 rounded-[0.95rem] shadow-[var(--shadow-xs)]" src={withBasePath('apple-touch-icon.png')} width="44" height="44" alt="" />
+      <a class="site-brand flex min-w-0 items-center gap-3 font-semibold tracking-tight text-[var(--color-text)]" href={brandUrl} aria-current={isBrandCurrent ? 'page' : undefined}>
+        <img class="site-brand__icon h-11 w-11 shrink-0 rounded-[0.95rem] shadow-[var(--shadow-xs)]" src={withBasePath('apple-touch-icon.png')} width="44" height="44" alt="" decoding="async" />
         <span class="flex min-w-0 flex-col">
           <span>{siteConfig.name}</span>
           <span class="site-brand__tagline truncate text-xs font-medium text-[var(--color-text-soft)]">{t('nav.tagline')}</span>

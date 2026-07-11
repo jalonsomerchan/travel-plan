@@ -129,22 +129,29 @@ describe('project smoke checks', () => {
     assert.match(loadingState, /role=\"status\"/);
     assert.match(loadingState, /aria-busy=\"true\"/);
     assert.match(loadingState, /sr-only/);
-    assert.match(loadingState, /animate-spin/);
+    assert.match(loadingState, /app-loading-state__visual/);
+    assert.match(loadingState, /aria-hidden=\"true\"/);
   });
 
   it('keeps the mobile app navigation accessible and base-aware', () => {
     const mobileNavPath = 'src/components/app/MobileAppNav.astro';
     const mobileNav = readText(mobileNavPath);
+    const appStyles = readText('src/styles/app-shell.css');
     const layout = readText('src/layouts/BaseLayout.astro');
 
     assert.equal(existsSync(join(root, mobileNavPath)), true, `${mobileNavPath} should exist`);
     assert.match(layout, /MobileAppNav/);
+    assert.match(layout, /\{!isAppRoute && <Footer/);
+    assert.match(layout, /app-shell\.css/);
     assert.match(layout, /viewport-fit=cover/);
     assert.match(layout, /id="main-content"/);
     assert.match(mobileNav, /getLocalizedPath/);
     assert.match(mobileNav, /aria-current/);
+    assert.match(mobileNav, /mobile-app-nav__selection/);
     assert.match(mobileNav, /appNav\.trips/);
     assert.doesNotMatch(mobileNav, /href="\//);
+    assert.match(appStyles, /content-visibility: auto/);
+    assert.match(appStyles, /safe-area-inset-bottom/);
   });
 
   it('keeps the authenticated AI client modules available', () => {
