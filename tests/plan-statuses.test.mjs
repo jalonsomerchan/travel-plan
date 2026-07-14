@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { orderTripPlansByStatus } from '../src/lib/app/plan-order.ts';
 
 const root = process.cwd();
 
@@ -10,6 +11,26 @@ function readText(path) {
 }
 
 describe('plan statuses', () => {
+  it('orders trip plans with pending first and proposed second', () => {
+    const plans = [
+      { id: 'visited', status: 'visited' },
+      { id: 'proposed-1', status: 'proposed' },
+      { id: 'pending-1', status: 'pending' },
+      { id: 'discarded', status: 'discarded' },
+      { id: 'pending-2', status: 'pending' },
+      { id: 'proposed-2', status: 'proposed' },
+    ];
+
+    assert.deepEqual(
+      orderTripPlansByStatus(plans).map((plan) => plan.id),
+      ['pending-1', 'pending-2', 'proposed-1', 'proposed-2', 'visited', 'discarded'],
+    );
+    assert.deepEqual(
+      plans.map((plan) => plan.id),
+      ['visited', 'proposed-1', 'pending-1', 'discarded', 'pending-2', 'proposed-2'],
+    );
+  });
+
   it('keeps the proposed status wired through models, translations and shared labels', () => {
     const models = readText('src/lib/app/models.ts');
     const shared = readText('src/scripts/pages/shared.ts');

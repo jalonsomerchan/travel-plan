@@ -187,6 +187,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/lib/app/plan-category-colors.ts`: colores por categoria de plan.
 - `src/lib/app/plan-dates.ts`: reglas de fechas de planes.
 - `src/lib/app/plan-flags.ts`: estados y banderas de planes.
+- `src/lib/app/plan-order.ts`: orden de los planes dentro de la vista principal de un viaje.
 - `src/lib/app/plan-links.ts`: validacion y normalizacion de enlaces de plan.
 - `src/lib/app/plan-location.ts`: ubicacion de planes.
 - `src/lib/app/plan-ai-tour-prompt.ts`: generacion de prompts de rutas/tours.

@@ -7,11 +7,11 @@ import {
   getGoogleMapsPlaceUrl,
   getGoogleMapsPlaceUrlFromCoordinates,
 } from '../../lib/app/location-links';
-import type { PlanStatus } from '../../lib/app/models';
+import type { ChecklistItemRecord, PlanRecord, PlanStatus, TripRecord } from '../../lib/app/models';
 import { getPlanFlagsHtml } from '../../lib/app/plan-flags';
 import { getPlanCategoryDotStyle } from '../../lib/app/plan-category-colors';
 import { hasPlanLocation } from '../../lib/app/plan-location';
-import type { ChecklistItemRecord, PlanRecord, TripRecord } from '../../lib/app/models';
+import { orderTripPlansByStatus } from '../../lib/app/plan-order';
 import { getAppUrl } from '../../lib/app/routes';
 import {
   fetchMergedWeatherDataset,
@@ -585,7 +585,13 @@ export function mountTripPage({ locale }: { locale: Locale }) {
   });
 
   const syncPlans = () => {
-    renderPlans(locale, tripId, currentTrip, filterPlans(allPlans, filters), geolocation);
+    renderPlans(
+      locale,
+      tripId,
+      currentTrip,
+      orderTripPlansByStatus(filterPlans(allPlans, filters)),
+      geolocation,
+    );
   };
 
   const syncTripPanels = () => {
