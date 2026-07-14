@@ -2,7 +2,6 @@ import type { User } from 'firebase/auth';
 import { collection, getDocsFromServer, query, where } from 'firebase/firestore';
 import type { Locale } from '../../config/site';
 import { escapeHtml } from '../../lib/app/dom';
-import { formatDateRange } from '../../lib/app/format';
 import type { TripRecord } from '../../lib/app/models';
 import { getAppUrl } from '../../lib/app/routes';
 import { getFirebaseDb, getFirebasePublicConfig } from '../../lib/firebase/config';
@@ -10,19 +9,10 @@ import { observeSession } from '../../lib/firebase/session';
 import { createSubscriptionScope } from '../../lib/firebase/subscription-scope';
 import { fetchUserTripsDirect } from '../../lib/firebase/trip-rest';
 import { subscribePendingInvites, subscribeUserTrips } from '../../lib/firebase/trips';
-import {
-  getPendingChecklistItemsCount,
-  subscribeTripsChecklistItems,
-} from './checklist-summary';
+import { getPendingChecklistItemsCount, subscribeTripsChecklistItems } from './checklist-summary';
+import { renderDashboardTripCard } from './dashboard-trip-card';
 import { ensureListViewToggle, initListViewMode } from './list-view-mode';
-import {
-  bindSignOut,
-  ensureFirebaseReady,
-  getPageTranslator,
-  getTripStatusLabel,
-  getTripStatusTone,
-  revealAppShell,
-} from './shared';
+import { bindSignOut, ensureFirebaseReady, getPageTranslator, revealAppShell } from './shared';
 
 type DashboardDebugState = {
   enabled: boolean;
@@ -177,7 +167,7 @@ function renderStats(locale: Locale, trips: TripRecord[]) {
           <p class="text-xl font-black leading-none text-[var(--color-text)] sm:text-2xl">${item.value}</p>
           <p class="mt-1 truncate text-[0.68rem] font-semibold uppercase leading-tight tracking-[0.08em] text-[var(--color-text-soft)] sm:tracking-[0.14em]">${escapeHtml(item.label)}</p>
         </article>
-      `,
+      `
     )
     .join('');
 }
@@ -204,27 +194,16 @@ function renderTrips(locale: Locale, trips: TripRecord[]) {
     return accumulator;
   }, new Map());
 
-  const rootTrips = trips.filter((trip) => !trip.parentTripId || !trips.some((candidate) => candidate.id === trip.parentTripId));
-
-  const renderTripCard = (trip: TripRecord, nested = false) => `
-    <a class="app-card-shell ${nested ? 'ml-5 border-l-4 border-l-[var(--color-primary-soft)] pl-4 sm:ml-8' : ''}" data-list-card href="${getAppUrl(locale, 'trip', { trip: trip.id })}">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 class="text-xl font-bold text-[var(--color-text)]">${escapeHtml(trip.name)}</h3>
-          <p class="mt-2 text-sm text-[var(--color-text-soft)]" data-list-detail>${escapeHtml(trip.location)}</p>
-        </div>
-        <span class="status-pill" data-list-detail data-tone="${getTripStatusTone(trip.status)}">${escapeHtml(getTripStatusLabel(locale, trip.status))}</span>
-      </div>
-      <p class="mt-4 text-sm text-[var(--color-text-muted)]" data-list-detail>${escapeHtml(formatDateRange(trip.startDate, trip.endDate, locale))}</p>
-    </a>
-  `;
+  const rootTrips = trips.filter(
+    (trip) => !trip.parentTripId || !trips.some((candidate) => candidate.id === trip.parentTripId)
+  );
 
   const renderTripTree = (trip: TripRecord): string => {
     const childTrips = childTripsByParentId.get(trip.id) ?? [];
 
     return [
-      renderTripCard(trip),
-      ...childTrips.map((childTrip) => renderTripCard(childTrip, true)),
+      renderDashboardTripCard(locale, trip),
+      ...childTrips.map((childTrip) => renderDashboardTripCard(locale, childTrip, trip.name)),
     ].join('');
   };
 
@@ -256,7 +235,10 @@ function renderInviteCount(locale: Locale, count: number) {
   }
 
   links.forEach((link) => {
-    link.textContent = count > 0 ? t('dashboard.goInvitesWithCount').replace('{count}', String(count)) : t('dashboard.goInvites');
+    link.textContent =
+      count > 0
+        ? t('dashboard.goInvitesWithCount').replace('{count}', String(count))
+        : t('dashboard.goInvites');
   });
 }
 
@@ -287,10 +269,9 @@ function renderPendingChecklistNotice(locale: Locale, count: number) {
   }
 
   const href = target.dataset.checklistsUrl || getAppUrl(locale, 'checklists');
-  const label = t(count === 1 ? 'dashboard.checklistsPending.one' : 'dashboard.checklistsPending.other').replace(
-    '{count}',
-    String(count),
-  );
+  const label = t(
+    count === 1 ? 'dashboard.checklistsPending.one' : 'dashboard.checklistsPending.other'
+  ).replace('{count}', String(count));
 
   target.innerHTML = `<span class="mt-0.5 shrink-0" aria-hidden="true">!</span><a class="min-w-0 flex-1 break-words underline decoration-current/40 underline-offset-4" href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
 }
@@ -348,7 +329,7 @@ export function mountDashboardPage({ locale }: { locale: Locale }) {
       subscriptions.clear();
       checklistSubscriptions.clear();
     },
-    { once: true },
+    { once: true }
   );
 
   observeSession((user) => {
@@ -448,8 +429,8 @@ export function mountDashboardPage({ locale }: { locale: Locale }) {
           }
           renderStats(locale, []);
           renderTripsError(locale);
-        },
-      ),
+        }
+      )
     );
 
     if (user.email) {
@@ -464,8 +445,8 @@ export function mountDashboardPage({ locale }: { locale: Locale }) {
             updateDashboardDebug({ invitesStatus: 'error', error: String(error) });
             logInvitesPermissionError(user);
             renderInvitesError(locale);
-          },
-        ),
+          }
+        )
       );
     }
   });

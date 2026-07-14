@@ -52,9 +52,12 @@ describe('global list view mode', () => {
       'src/scripts/pages/global-today-render.ts',
     ].forEach((path) => {
       const source = readText(path);
+      const listMarkup = path.endsWith('/dashboard.ts')
+        ? `${source}\n${readText('src/scripts/pages/dashboard-trip-card.ts')}`
+        : source;
 
       assert.match(source, /ensureListViewToggle/, `${path} should render a list view toggle`);
-      assert.match(source, /data-list-detail/, `${path} should mark secondary list details`);
+      assert.match(listMarkup, /data-list-detail/, `${path} should mark secondary list details`);
     });
   });
 });

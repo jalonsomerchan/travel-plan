@@ -84,7 +84,10 @@ interface GeolocationState {
 
 function renderPlanStatusIndicator(locale: Locale, status: PlanStatus) {
   const label = getPlanStatusLabel(locale, status);
-  const tooltip = getPageTranslator(locale)('trip.planCard.statusTooltip').replace('{status}', label);
+  const tooltip = getPageTranslator(locale)('trip.planCard.statusTooltip').replace(
+    '{status}',
+    label
+  );
 
   return `<span aria-label="${escapeHtml(tooltip)}" class="status-pill inline-flex h-7 shrink-0 items-center px-3 text-xs" data-tone="${getPlanStatusTone(status)}" title="${escapeHtml(tooltip)}">${escapeHtml(label)}</span>`;
 }
@@ -139,7 +142,11 @@ function filterPlans(plans: PlanRecord[], filters: PlanFilters) {
 }
 
 function getAccommodationDistanceLabel(locale: Locale, trip: TripRecord | null, plan: PlanRecord) {
-  if (!trip?.accommodation || !hasPlanLocation(plan) || !hasAccommodationLocation(trip.accommodation)) {
+  if (
+    !trip?.accommodation ||
+    !hasPlanLocation(plan) ||
+    !hasAccommodationLocation(trip.accommodation)
+  ) {
     return '';
   }
 
@@ -148,7 +155,7 @@ function getAccommodationDistanceLabel(locale: Locale, trip: TripRecord | null, 
       latitude: trip.accommodation.locationLat,
       longitude: trip.accommodation.locationLng,
     },
-    { latitude: plan.locationLat, longitude: plan.locationLng },
+    { latitude: plan.locationLat, longitude: plan.locationLng }
   );
 
   return formatDistance(distanceKm, locale);
@@ -157,16 +164,16 @@ function getAccommodationDistanceLabel(locale: Locale, trip: TripRecord | null, 
 function getCurrentLocationDistanceLabel(
   locale: Locale,
   userLocation: UserLocation | null,
-  plan: PlanRecord,
+  plan: PlanRecord
 ) {
   if (!userLocation || !hasPlanLocation(plan)) {
     return '';
   }
 
-  const distanceKm = getDistanceBetweenCoordinates(
-    userLocation,
-    { latitude: plan.locationLat, longitude: plan.locationLng },
-  );
+  const distanceKm = getDistanceBetweenCoordinates(userLocation, {
+    latitude: plan.locationLat,
+    longitude: plan.locationLng,
+  });
 
   return formatDistance(distanceKm, locale);
 }
@@ -179,7 +186,7 @@ function getPlanDistanceLabel(
   locale: Locale,
   trip: TripRecord | null,
   geolocation: GeolocationState,
-  plan: PlanRecord,
+  plan: PlanRecord
 ) {
   return (
     getCurrentLocationDistanceLabel(locale, geolocation.location, plan) ||
@@ -233,7 +240,7 @@ function renderPlans(
   tripId: string,
   trip: TripRecord | null,
   plans: PlanRecord[],
-  geolocation: GeolocationState,
+  geolocation: GeolocationState
 ) {
   const target = document.querySelector<HTMLElement>('[data-plan-list]');
   const t = getPageTranslator(locale);
@@ -246,22 +253,27 @@ function renderPlans(
   }
   target.innerHTML = `
     ${geolocation.errorKey ? `<p class="text-sm text-[var(--color-text-soft)]">${escapeHtml(t(geolocation.errorKey))}</p>` : ''}
-    ${plans.map((plan) => {
-      const description = plan.description?.trim();
-      const categoryLabel = getCategoryLabel(locale, plan.category);
-      const dateLabel = getPlanDateLabel(locale, plan);
-      const distanceLabel = getPlanDistanceLabel(locale, trip, geolocation, plan);
-      const menuItems = getStatusChangeMenuItems(locale, plan);
-      const planUrl = getAppUrl(locale, 'plan', { trip: tripId, plan: plan.id });
-      const planEditUrl = getAppUrl(locale, 'plan-edit', { trip: tripId, plan: plan.id });
-      const flags = getPlanFlagsHtml(plan, t);
-      const aiGuideIndicator = renderPlanAiGuideIndicator(locale, plan);
-      const titleIndicators = [flags, aiGuideIndicator].filter(Boolean).join('');
+    ${plans
+      .map((plan) => {
+        const description = plan.description?.trim();
+        const categoryLabel = getCategoryLabel(locale, plan.category);
+        const categoryTooltip = t('trip.planCard.categoryTooltip').replace(
+          '{category}',
+          categoryLabel
+        );
+        const dateLabel = getPlanDateLabel(locale, plan);
+        const distanceLabel = getPlanDistanceLabel(locale, trip, geolocation, plan);
+        const menuItems = getStatusChangeMenuItems(locale, plan);
+        const planUrl = getAppUrl(locale, 'plan', { trip: tripId, plan: plan.id });
+        const planEditUrl = getAppUrl(locale, 'plan-edit', { trip: tripId, plan: plan.id });
+        const flags = getPlanFlagsHtml(plan, t);
+        const aiGuideIndicator = renderPlanAiGuideIndicator(locale, plan);
+        const titleIndicators = [flags, aiGuideIndicator].filter(Boolean).join('');
 
-      return `
+        return `
         <article class="app-card-shell min-w-0 overflow-hidden" data-list-card>
           <div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3">
-            <span class="plan-category-dot mt-2" style="${getPlanCategoryDotStyle(plan.category)}" aria-hidden="true"></span>
+            <span aria-label="${escapeHtml(categoryTooltip)}" class="plan-category-dot mt-2" role="img" style="${getPlanCategoryDotStyle(plan.category)}" title="${escapeHtml(categoryTooltip)}"></span>
             <a class="min-w-0" href="${planUrl}">
               <h3 class="min-w-0 break-words text-lg font-bold leading-tight ${getPlanTitleToneClass(plan.status)} [overflow-wrap:anywhere]">
                 <span class="flex min-w-0 flex-wrap items-center gap-2">
@@ -280,7 +292,7 @@ function renderPlans(
                     (item) => `
                       <button class="app-actions-menu-link app-actions-menu-button" data-plan-status-action="${item.status}" data-plan-id="${escapeHtml(plan.id)}" type="button">
                         ${escapeHtml(item.label)}
-                      </button>`,
+                      </button>`
                   )
                   .join('')}
                 ${renderPlanAiGuideMenuAction(locale, plan)}
@@ -305,7 +317,8 @@ function renderPlans(
           </div>
         </article>
       `;
-    }).join('')}
+      })
+      .join('')}
   `;
 }
 
@@ -361,7 +374,7 @@ function renderWeatherCardState(
   locale: Locale,
   tripId: string,
   trip: TripRecord | null,
-  state: { actionable: boolean; body: string },
+  state: { actionable: boolean; body: string }
 ) {
   const target = document.querySelector<HTMLElement>('[data-trip-weather-card]');
 
@@ -381,7 +394,7 @@ function renderWeatherCardState(
         </div>
         <span class="trip-weather-card-arrow" aria-hidden="true">${state.actionable ? '›' : ''}</span>
       </div>
-    `,
+    `
   );
 }
 
@@ -426,7 +439,7 @@ function renderWeatherSummaryCard(
   tripId: string,
   trip: TripRecord | null,
   dates: string[],
-  dataset: Awaited<ReturnType<typeof fetchMergedWeatherDataset>>,
+  dataset: Awaited<ReturnType<typeof fetchMergedWeatherDataset>>
 ) {
   const t = getPageTranslator(locale);
   const days = dates
@@ -445,7 +458,7 @@ function renderWeatherSummaryCard(
         <div>
           <h2 class="trip-weather-card-title">${escapeHtml(t('weather.card.title'))}</h2>
           <p class="trip-weather-card-helper">${escapeHtml(
-            dates.length > 1 ? t('weather.card.todayAndTomorrow') : t('weather.card.firstDay'),
+            dates.length > 1 ? t('weather.card.todayAndTomorrow') : t('weather.card.firstDay')
           )}</p>
         </div>
       </div>
@@ -486,19 +499,29 @@ export function mountTripPage({ locale }: { locale: Locale }) {
   const checklistLink = document.querySelector<HTMLAnchorElement>('#trip-checklist-link');
   const luggageLink = document.querySelector<HTMLAnchorElement>('#trip-luggage-link');
   const accommodationLink = document.querySelector<HTMLAnchorElement>('#trip-accommodation-link');
-  const accommodationMapsLink = document.querySelector<HTMLAnchorElement>('#trip-accommodation-maps-link');
+  const accommodationMapsLink = document.querySelector<HTMLAnchorElement>(
+    '#trip-accommodation-maps-link'
+  );
   const membersLink = document.querySelector<HTMLAnchorElement>('#trip-members-link');
   const aiLink = document.querySelector<HTMLAnchorElement>('#trip-ai-link');
   const createPlanLink = document.querySelector<HTMLAnchorElement>('#trip-create-plan-link');
-  const createMiniTripMenuLink = document.querySelector<HTMLAnchorElement>('#trip-create-mini-trip-menu-link');
+  const createMiniTripMenuLink = document.querySelector<HTMLAnchorElement>(
+    '#trip-create-mini-trip-menu-link'
+  );
   const aiInlineLink = document.querySelector<HTMLAnchorElement>('#trip-ai-inline-link');
-  const createPlanInlineLink = document.querySelector<HTMLAnchorElement>('#trip-create-plan-inline-link');
+  const createPlanInlineLink = document.querySelector<HTMLAnchorElement>(
+    '#trip-create-plan-inline-link'
+  );
   const tripTabs = document.querySelector<HTMLElement>('[data-trip-tabs]');
-  const tripTabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-trip-tab]'));
+  const tripTabButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-trip-tab]')
+  );
   const miniTripsSection = document.querySelector<HTMLElement>('[data-mini-trips-section]');
   const planPanel = document.querySelector<HTMLElement>('[data-trip-panel="plans"]');
   const miniTripsPanel = document.querySelector<HTMLElement>('[data-trip-panel="mini-trips"]');
-  const currentLocationButton = document.querySelector<HTMLButtonElement>('[data-current-location-action]');
+  const currentLocationButton = document.querySelector<HTMLButtonElement>(
+    '[data-current-location-action]'
+  );
   const planList = document.querySelector<HTMLElement>('[data-plan-list]');
   const searchInput = document.querySelector<HTMLInputElement>('[data-plan-filter-search]');
   const categorySelect = document.querySelector<HTMLSelectElement>('[data-plan-filter-category]');
@@ -547,22 +570,32 @@ export function mountTripPage({ locale }: { locale: Locale }) {
   if (editLink) editLink.href = getAppUrl(locale, 'trip-edit', { trip: tripId });
   if (checklistLink) checklistLink.href = getAppUrl(locale, 'trip-checklist', { trip: tripId });
   if (luggageLink) luggageLink.href = getAppUrl(locale, 'trip-luggage', { trip: tripId });
-  if (accommodationLink) accommodationLink.href = getAppUrl(locale, 'trip-accommodation', { trip: tripId });
+  if (accommodationLink)
+    accommodationLink.href = getAppUrl(locale, 'trip-accommodation', { trip: tripId });
   if (accommodationMapsLink) accommodationMapsLink.hidden = true;
   if (membersLink) membersLink.href = getAppUrl(locale, 'trip-members', { trip: tripId });
   if (aiLink) aiLink.href = getAppUrl(locale, 'trip-plan-suggestions', { trip: tripId });
   if (createPlanLink) createPlanLink.href = getAppUrl(locale, 'plan-create', { trip: tripId });
-  if (createMiniTripMenuLink) createMiniTripMenuLink.href = getAppUrl(locale, 'trip-create', { parent: tripId });
-  if (aiInlineLink) aiInlineLink.href = getAppUrl(locale, 'trip-plan-suggestions', { trip: tripId });
-  if (createPlanInlineLink) createPlanInlineLink.href = getAppUrl(locale, 'plan-create', { trip: tripId });
+  if (createMiniTripMenuLink)
+    createMiniTripMenuLink.href = getAppUrl(locale, 'trip-create', { parent: tripId });
+  if (aiInlineLink)
+    aiInlineLink.href = getAppUrl(locale, 'trip-plan-suggestions', { trip: tripId });
+  if (createPlanInlineLink)
+    createPlanInlineLink.href = getAppUrl(locale, 'plan-create', { trip: tripId });
   if (categorySelect) {
     categorySelect.innerHTML += getCategoryOptions(locale)
-      .map((option) => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`)
+      .map(
+        (option) =>
+          `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`
+      )
       .join('');
   }
   if (statusSelect) {
     statusSelect.innerHTML += getPlanStatusOptions(locale)
-      .map((option) => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`)
+      .map(
+        (option) =>
+          `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`
+      )
       .join('');
   }
   filtersToggle?.addEventListener('click', () => {
@@ -590,12 +623,14 @@ export function mountTripPage({ locale }: { locale: Locale }) {
       tripId,
       currentTrip,
       orderTripPlansByStatus(filterPlans(allPlans, filters)),
-      geolocation,
+      geolocation
     );
   };
 
   const syncTripPanels = () => {
-    const canShowMiniTripsTab = Boolean(currentTrip && !currentTrip.parentTripId && currentMiniTrips.length > 0);
+    const canShowMiniTripsTab = Boolean(
+      currentTrip && !currentTrip.parentTripId && currentMiniTrips.length > 0
+    );
 
     if (!canShowMiniTripsTab) {
       activeTab = 'plans';
@@ -653,7 +688,7 @@ export function mountTripPage({ locale }: { locale: Locale }) {
         syncTripParentNavigation(
           locale,
           parentTrip ? { id: parentTrip.id, name: parentTrip.name } : null,
-          fallbackHref,
+          fallbackHref
         );
       })
       .catch(() => {
@@ -674,7 +709,7 @@ export function mountTripPage({ locale }: { locale: Locale }) {
         subscribeTripChecklistItems(miniTrip.id, (items) => {
           miniTripChecklistItems.set(miniTrip.id, items);
           syncChecklistNotice();
-        }),
+        })
       );
     });
 
@@ -724,7 +759,10 @@ export function mountTripPage({ locale }: { locale: Locale }) {
       return;
     }
 
-    if (cardState.dates.length === 0 || !cardState.dates.some((date) => isForecastAvailable(date))) {
+    if (
+      cardState.dates.length === 0 ||
+      !cardState.dates.some((date) => isForecastAvailable(date))
+    ) {
       renderUnavailableForecastCard(locale, tripId, trip);
       return;
     }
@@ -742,7 +780,11 @@ export function mountTripPage({ locale }: { locale: Locale }) {
     try {
       const lastAvailableDate = cardState.dates.filter((date) => isForecastAvailable(date)).at(-1);
 
-      if (!lastAvailableDate || typeof trip.locationLat !== 'number' || typeof trip.locationLng !== 'number') {
+      if (
+        !lastAvailableDate ||
+        typeof trip.locationLat !== 'number' ||
+        typeof trip.locationLng !== 'number'
+      ) {
         renderUnavailableForecastCard(locale, tripId, trip);
         return;
       }
@@ -751,7 +793,7 @@ export function mountTripPage({ locale }: { locale: Locale }) {
         trip.locationLat,
         trip.locationLng,
         cardState.dates[0],
-        lastAvailableDate,
+        lastAvailableDate
       );
 
       if (requestId !== weatherRequestId) {
@@ -803,7 +845,7 @@ export function mountTripPage({ locale }: { locale: Locale }) {
           isLoading: false,
           location: null,
         }),
-      { enableHighAccuracy: true, maximumAge: 300000, timeout: 10000 },
+      { enableHighAccuracy: true, maximumAge: 300000, timeout: 10000 }
     );
   };
 
@@ -841,11 +883,15 @@ export function mountTripPage({ locale }: { locale: Locale }) {
     syncPlans();
   });
 
-  window.addEventListener('pagehide', () => {
-    stopPlanAiGuidePlayer();
-    subscriptions.clear();
-    miniTripChecklistSubscriptions.clear();
-  }, { once: true });
+  window.addEventListener(
+    'pagehide',
+    () => {
+      stopPlanAiGuidePlayer();
+      subscriptions.clear();
+      miniTripChecklistSubscriptions.clear();
+    },
+    { once: true }
+  );
 
   planList?.addEventListener('click', async (event) => {
     const target = event.target;
@@ -951,13 +997,14 @@ export function mountTripPage({ locale }: { locale: Locale }) {
             const mapUrl = hasLocation
               ? getGoogleMapsPlaceUrlFromCoordinates(
                   trip.accommodation.locationLat,
-                  trip.accommodation.locationLng,
+                  trip.accommodation.locationLng
                 )
               : trip.accommodation?.locationName
                 ? getGoogleMapsPlaceUrl(trip.accommodation.locationName)
                 : '';
 
-            accommodationMapsLink.href = mapUrl || getAppUrl(locale, 'trip-accommodation', { trip: tripId });
+            accommodationMapsLink.href =
+              mapUrl || getAppUrl(locale, 'trip-accommodation', { trip: tripId });
             accommodationMapsLink.hidden = !mapUrl;
             accommodationMapsLink.target = mapUrl ? '_blank' : '';
             accommodationMapsLink.rel = mapUrl ? 'noopener noreferrer' : '';
@@ -974,21 +1021,21 @@ export function mountTripPage({ locale }: { locale: Locale }) {
           setAppShellMeta([]);
           syncTripPanels();
         }
-      }),
+      })
     );
 
     subscriptions.add(
       subscribeTripPlans(tripId, (plans) => {
         allPlans = plans;
         syncPlans();
-      }),
+      })
     );
 
     subscriptions.add(
       subscribeTripChecklistItems(tripId, (items) => {
         currentChecklistItems = items;
         syncChecklistNotice();
-      }),
+      })
     );
 
     subscriptions.add(
@@ -996,7 +1043,7 @@ export function mountTripPage({ locale }: { locale: Locale }) {
         currentMiniTrips = miniTrips;
         syncMiniTrips();
         syncMiniTripChecklistSubscriptions();
-      }),
+      })
     );
   });
 }

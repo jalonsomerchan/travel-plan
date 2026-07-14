@@ -23,11 +23,11 @@ describe('plan statuses', () => {
 
     assert.deepEqual(
       orderTripPlansByStatus(plans).map((plan) => plan.id),
-      ['pending-1', 'pending-2', 'proposed-1', 'proposed-2', 'visited', 'discarded'],
+      ['pending-1', 'pending-2', 'proposed-1', 'proposed-2', 'visited', 'discarded']
     );
     assert.deepEqual(
       plans.map((plan) => plan.id),
-      ['visited', 'proposed-1', 'pending-1', 'discarded', 'pending-2', 'proposed-2'],
+      ['visited', 'proposed-1', 'pending-1', 'discarded', 'pending-2', 'proposed-2']
     );
   });
 
@@ -59,6 +59,8 @@ describe('plan statuses', () => {
     assert.match(tripPage, /trip\.planCard\.distance/);
     assert.match(tripPage, /renderPlanStatusIndicator\(locale, plan\.status\)/);
     assert.match(tripPage, /trip\.planCard\.statusTooltip/);
+    assert.match(tripPage, /trip\.planCard\.categoryTooltip/);
+    assert.match(tripPage, /aria-label="\$\{escapeHtml\(categoryTooltip\)\}"/);
     assert.match(liveState, /publishTripPlans\(tripId, nextPlans\)/);
     assert.match(liveState, /rollbackOptimisticPlans/);
   });
@@ -68,7 +70,10 @@ describe('plan statuses', () => {
     const flags = readText('src/lib/app/plan-flags.ts');
 
     assert.match(tripPage, /app-card-shell min-w-0 overflow-hidden/);
-    assert.match(tripPage, /grid min-w-0 grid-cols-\[auto_minmax\(0,1fr\)_auto\] items-start gap-3/);
+    assert.match(
+      tripPage,
+      /grid min-w-0 grid-cols-\[auto_minmax\(0,1fr\)_auto\] items-start gap-3/
+    );
     assert.match(tripPage, /plan-category-dot mt-2/);
     assert.match(tripPage, /<h3 class="min-w-0 break-words text-lg font-bold leading-tight/);
     assert.match(tripPage, /getPlanTitleToneClass\(plan\.status\)/);
@@ -83,8 +88,14 @@ describe('plan statuses', () => {
     assert.match(tripPage, /justify-between gap-2/);
     assert.match(tripPage, /escapeHtml\(t\('trip\.planCard\.type'\)\)/);
     assert.match(tripPage, /status-pill inline-flex h-7/);
-    assert.match(tripPage, /max-w-full break-words text-sm text-\[var\(--color-text-muted\)\] \[overflow-wrap:anywhere\]/);
-    assert.match(tripPage, /grid min-w-0 gap-x-4 gap-y-1 text-sm text-\[var\(--color-text-soft\)\] sm:grid-cols-2/);
+    assert.match(
+      tripPage,
+      /max-w-full break-words text-sm text-\[var\(--color-text-muted\)\] \[overflow-wrap:anywhere\]/
+    );
+    assert.match(
+      tripPage,
+      /grid min-w-0 gap-x-4 gap-y-1 text-sm text-\[var\(--color-text-soft\)\] sm:grid-cols-2/
+    );
     assert.doesNotMatch(tripPage, /renderFirstPlanLink/);
     assert.doesNotMatch(tripPage, /getFirstPlanLink/);
     assert.match(flags, /flex min-w-0 flex-wrap items-center gap-2/);
@@ -98,7 +109,10 @@ describe('plan statuses', () => {
 
     assert.match(tripPageComponent, /\[data-plan-list\] \.app-card-shell/);
     assert.match(tripPageComponent, /cursor: pointer/);
-    assert.match(tripPageComponent, /event\.target\.closest\('a, button, details, summary, input, select, textarea, label'\)/);
+    assert.match(
+      tripPageComponent,
+      /event\.target\.closest\('a, button, details, summary, input, select, textarea, label'\)/
+    );
     assert.match(tripPageComponent, /event\.defaultPrevented/);
     assert.match(tripPageComponent, /window\.location\.href = link\.href/);
   });

@@ -12,12 +12,30 @@ function readText(path) {
 describe('dashboard mini trips rendering', () => {
   it('groups mini trips below their parent trip with a visual indent', () => {
     const dashboard = readText('src/scripts/pages/dashboard.ts');
+    const tripCard = readText('src/scripts/pages/dashboard-trip-card.ts');
 
     assert.match(dashboard, /childTripsByParentId/);
     assert.match(dashboard, /rootTrips/);
-    assert.match(dashboard, /renderTripCard/);
-    assert.match(dashboard, /ml-5 border-l-4 border-l-\[var\(--color-primary-soft\)\] pl-4 sm:ml-8/);
+    assert.match(dashboard, /renderDashboardTripCard/);
+    assert.match(tripCard, /ml-5 border-l-4 border-l-\[var\(--color-primary-soft\)\] pl-4 sm:ml-8/);
     assert.match(dashboard, /trip\.parentTripId/);
+  });
+
+  it('explains trip status colors and nested trip borders with localized tooltips', () => {
+    const dashboard = readText('src/scripts/pages/dashboard.ts');
+    const fallback = readText('src/scripts/pages/dashboard-mini-trips-fallback.ts');
+    const tripCard = readText('src/scripts/pages/dashboard-trip-card.ts');
+    const es = readText('src/i18n/translations/es.json');
+    const en = readText('src/i18n/translations/en.json');
+
+    assert.match(dashboard, /renderDashboardTripCard\(locale, childTrip, trip\.name\)/);
+    assert.match(fallback, /renderDashboardTripCard\(locale, childTrip, trip\.name\)/);
+    assert.match(tripCard, /dashboard\.tripCard\.statusTooltip/);
+    assert.match(tripCard, /dashboard\.tripCard\.miniTripTooltip/);
+    assert.match(tripCard, /aria-label="\$\{escapeHtml\(statusTooltip\)\}"/);
+    assert.match(tripCard, /title="\$\{escapeHtml\(statusTooltip\)\}"/);
+    assert.match(es, /"dashboard\.tripCard\.statusTooltip"/);
+    assert.match(en, /"dashboard\.tripCard\.miniTripTooltip"/);
   });
 
   it('falls back to authenticated Firestore REST reads when the SDK returns an empty offline snapshot', () => {

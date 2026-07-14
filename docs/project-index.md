@@ -243,6 +243,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 ## Scripts de cliente por pagina
 
 - `src/scripts/pages/*.ts`: comportamiento de cliente dividido por vista para dashboard, viajes, planes, mapas, checklists, calendario, IA, POIs, equipaje, alojamiento e invitaciones.
+- `src/scripts/pages/dashboard-trip-card.ts`: render compartido de tarjetas de viaje y sus tooltips de estado y jerarquia.
 - `src/scripts/maps/*.ts`: integracion de Leaflet, Google Maps, capas, marcadores, visibilidad, geolocalizacion, POIs y controles moviles.
 - `src/scripts/pwa/register-service-worker.ts`: registro del service worker.
 - `src/scripts/pwa/connection-status.ts`: deteccion y publicacion del estado de conexion.
