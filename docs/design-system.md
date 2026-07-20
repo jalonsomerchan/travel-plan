@@ -216,6 +216,25 @@ Aplicación directa en este proyecto:
 }
 ```
 
+### 3.2 Materiales y movimiento de TravelPlan
+
+TravelPlan usa una capa visual inspirada en interfaces físicas y calmadas. La
+implementación vive en los tokens globales de `src/styles/global.css`:
+
+- `--material-background` y `--material-background-heavy` definen superficies
+  translúcidas ligeras y estructurales.
+- `--material-edge` crea el borde superior luminoso que separa el material del
+  fondo sin recurrir a divisores duros.
+- `--ease-spring` se usa en respuestas cortas e interrumpibles. Los controles
+  deben responder en `:active` con una reducción de escala sutil.
+- No se deben apilar varias superficies translúcidas claras. Dentro de una
+  `section-shell`, los bloques secundarios usan `--color-surface-soft` o
+  `--color-surface-raised`.
+- Cualquier nueva translucidez debe incluir alternativa para
+  `prefers-reduced-transparency`; el movimiento debe respetar
+  `prefers-reduced-motion` y el borde debe reforzarse con
+  `prefers-contrast: more`.
+
 ---
 
 ## 4. Tipografía

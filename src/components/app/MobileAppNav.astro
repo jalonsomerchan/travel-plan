@@ -11,11 +11,11 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 const currentPath = stripBasePath(Astro.url.pathname).replace(/\/$/, '');
 const items = [
-  { href: getLocalizedPath('/app/', locale), key: 'trips', label: t('appNav.trips') },
-  { href: getLocalizedPath('/app/today/', locale), key: 'today', label: t('appNav.today') },
-  { href: getLocalizedPath('/app/checklists/', locale), key: 'checklists', label: t('appNav.checklists') },
-  { href: getLocalizedPath('/app/calendar/all/', locale), key: 'calendar', label: t('calendar.breadcrumb') },
-  { href: getLocalizedPath('/app/trip-invites/', locale), key: 'invites', label: t('dashboard.goInvites') },
+  { href: getLocalizedPath('/app/', locale), key: 'trips', label: t('appNav.trips'), icon: 'M3 7.5h18M5.5 7.5l1.3-3h10.4l1.3 3M5 7.5v11h14v-11M9 12h6' },
+  { href: getLocalizedPath('/app/today/', locale), key: 'today', label: t('appNav.today'), icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4l2.75 1.75' },
+  { href: getLocalizedPath('/app/checklists/', locale), key: 'checklists', label: t('appNav.checklists'), icon: 'm4 7 2 2 3-4M11 7h9M4 13l2 2 3-4M11 13h9M4 19l2 2 3-4M11 19h9' },
+  { href: getLocalizedPath('/app/calendar/all/', locale), key: 'calendar', label: t('calendar.breadcrumb'), icon: 'M5 4.5h14a2 2 0 0 1 2 2V20H3V6.5a2 2 0 0 1 2-2ZM3 9h18M8 2v5M16 2v5' },
+  { href: getLocalizedPath('/app/trip-invites/', locale), key: 'invites', label: t('dashboard.goInvites'), icon: 'M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-4A4.5 4.5 0 0 0 3 18.5V20M9.5 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM18 8v6M15 11h6' },
 ];
 const specialPaths = items.slice(1).map((item) => stripBasePath(item.href).replace(/\/$/, ''));
 const isActive = (key: string, href: string) => {
@@ -37,6 +37,9 @@ const isActive = (key: string, href: string) => {
       aria-current={isActive(item.key, item.href) ? 'page' : undefined}
     >
       <span class="mobile-app-nav__selection" aria-hidden="true"></span>
+      <svg class="mobile-app-nav__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+        <path d={item.icon}></path>
+      </svg>
       <span class="mobile-app-nav__label">{item.label}</span>
     </a>
   ))}

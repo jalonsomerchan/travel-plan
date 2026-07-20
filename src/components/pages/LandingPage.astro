@@ -32,39 +32,60 @@ const highlights = [
 ---
 
 <BaseLayout title={siteConfig.name} description={t('site.description')} locale={locale}>
-  <Container class="landing-container py-5 md:py-12">
+  <Container class="landing-container py-5 md:py-14">
     <section class="landing-shell section-shell overflow-hidden">
-      <div class="px-6 py-8 text-center md:px-10 md:py-12">
-        <img class="mx-auto h-20 w-20 rounded-[1.65rem] shadow-[var(--shadow-sm)]" src={withBasePath('apple-touch-icon.png')} width="80" height="80" alt="" decoding="async" fetchpriority="high" />
-        <h1 class="mx-auto mt-5 max-w-3xl text-4xl font-black tracking-tight text-[var(--color-text)] md:text-6xl">
-          {homeTitle}
-        </h1>
-        <p class="prose-copy mx-auto mt-4 max-w-2xl text-base md:text-lg">
-          {homeDescription}
-        </p>
-        <form id="google-sign-in-form" class="mt-7 flex w-full justify-center">
-          <div
-            aria-busy="true"
-            aria-live="polite"
-            class="inline-flex min-h-11 items-center justify-center gap-3 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-[var(--shadow-xs)]"
-            data-auth-session-loading
-            role="status"
-          >
-            <span
-              aria-hidden="true"
-              class="size-5 animate-spin rounded-full border-2 border-[var(--color-border-strong)] border-t-[var(--color-primary)]"
-            ></span>
-            <span>{t('auth.checkingSession')}</span>
+      <div class="landing-hero">
+        <div class="landing-hero__copy">
+          <div class="landing-brand-mark">
+            <img src={withBasePath('apple-touch-icon.png')} width="72" height="72" alt="" decoding="async" fetchpriority="high" />
           </div>
-          <GoogleSignInButton data-google-sign-in-button hidden type="submit">{signInLabel}</GoogleSignInButton>
-        </form>
-        <p class="sr-only" id="google-sign-in-message">{t('auth.providerHint')}</p>
-        <div class="sr-only" data-firebase-state>{t('firebase.configPending')}</div>
+          <p class="landing-eyebrow">{t('home.eyebrow')}</p>
+          <h1>{homeTitle}</h1>
+          <p class="landing-lede prose-copy">{homeDescription}</p>
+          <form id="google-sign-in-form" class="landing-auth">
+            <div
+              aria-busy="true"
+              aria-live="polite"
+              class="landing-auth__loading"
+              data-auth-session-loading
+              role="status"
+            >
+              <span aria-hidden="true" class="landing-auth__spinner"></span>
+              <span>{t('auth.checkingSession')}</span>
+            </div>
+            <GoogleSignInButton data-google-sign-in-button hidden type="submit">{signInLabel}</GoogleSignInButton>
+          </form>
+          <p class="sr-only" id="google-sign-in-message">{t('auth.providerHint')}</p>
+          <div class="sr-only" data-firebase-state>{t('firebase.configPending')}</div>
+        </div>
+
+        <div class="landing-preview" aria-hidden="true">
+          <div class="landing-preview__chrome">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="landing-preview__map">
+            <span class="landing-preview__glow"></span>
+            <svg class="landing-preview__route" viewBox="0 0 360 300" fill="none">
+              <path d="M50 235C90 210 90 145 142 137C198 128 180 57 250 66C302 73 307 130 286 172" />
+            </svg>
+            {highlights.map((item, index) => (
+              <article class:list={['landing-preview__stop', `landing-preview__stop--${index + 1}`]}>
+                <span class="landing-preview__pin">{index + 1}</span>
+                <strong>{item.title}</strong>
+              </article>
+            ))}
+            <div class="landing-preview__status">
+              <span></span>
+              <strong>{t('home.authBadge')}</strong>
+            </div>
+          </div>
+        </div>
       </div>
 
       <section class="landing-highlights grid border-t border-[var(--color-border)] md:grid-cols-3">
-        {highlights.map((item) => (
-          <article class="px-5 py-5 md:px-6 md:py-6">
+        {highlights.map((item, index) => (
+          <article class="landing-highlight px-5 py-5 md:px-6 md:py-6">
+            <span class="landing-highlight__index" aria-hidden="true">{index + 1}</span>
             <h2 class="text-base font-bold">{item.title}</h2>
             <p class="prose-copy mt-2 text-sm">{item.description}</p>
           </article>

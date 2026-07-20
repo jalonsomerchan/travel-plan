@@ -2,7 +2,7 @@
 const { href, class: className = '', ...attrs } = Astro.props;
 
 const classes = [
-  'inline-flex min-h-12 w-full max-w-xs items-center justify-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-[var(--shadow-xs)] transition hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:bg-slate-50 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)] dark:bg-[var(--color-surface-raised)] dark:text-[var(--color-text)] dark:hover:bg-[var(--color-surface-soft)]',
+  'apple-control inline-flex min-h-12 w-full max-w-xs items-center justify-center gap-3 rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-[var(--shadow-sm)] transition hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:bg-slate-50 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)] dark:bg-[var(--color-surface-raised)] dark:text-[var(--color-text)] dark:hover:bg-[var(--color-surface-soft)]',
   className,
 ];
 ---

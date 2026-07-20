@@ -12,12 +12,12 @@ const t = useTranslations(locale);
 
 <button
   type="button"
-  class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-[var(--color-text)] shadow-[var(--shadow-xs)] transition hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-soft)]"
+  class="theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-[var(--color-text)] shadow-[var(--shadow-xs)] transition hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-soft)]"
   data-theme-toggle
   aria-label={t('theme.toggle')}
   title={t('theme.toggle')}
 >
-  <span aria-hidden="true" data-theme-icon>◐</span>
+  <span class="theme-toggle__icon" aria-hidden="true" data-theme-icon>◐</span>
 </button>
 
 <script>
