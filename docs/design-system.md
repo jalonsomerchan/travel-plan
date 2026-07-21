@@ -85,6 +85,7 @@ Aplicación directa en este proyecto:
 - Si una página usa `AppShell`, ese `AppShell` cuenta como la card principal.
 - El contenido específico de la vista debe entrar en `slot="body"` del propio `AppShell`.
 - No colocar otra `section-shell` grande debajo del `AppShell` salvo excepción funcional muy justificada.
+- El contenedor directo de una `section-shell` usa `page-shell-container` para mantener una separación superior común y compacta: `0.75rem` en móvil y `1rem` desde tablet.
 
 ```css
 :root {

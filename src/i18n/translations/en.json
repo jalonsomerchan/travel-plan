@@ -461,6 +461,8 @@
   "accommodation.status.empty": "No accommodation",
   "accommodation.distanceLabel": "Distance to accommodation",
   "accommodation.form.name": "Accommodation name",
+  "accommodation.form.accessDetails": "Access details",
+  "accommodation.form.accessDetailsHint": "Add instructions, codes or useful directions for getting in. This is optional.",
   "accommodation.form.location": "Accommodation location",
   "accommodation.form.optionalHint": "If you do not need accommodation, you can leave this block empty.",
   "accommodation.form.helper": "Save the accommodation to open it quickly in Google Maps and calculate distances for plans.",

@@ -19,4 +19,24 @@ describe('trip accommodation Firebase reads', () => {
     assert.doesNotMatch(accommodation, /createSubscriptionScope/);
     assert.doesNotMatch(accommodation, /subscribeTrip/);
   });
+
+  it('keeps accommodation access details editable and persisted across every trip reader', () => {
+    const fields = readText('src/components/app/AccommodationFormFields.astro');
+    const accommodation = readText('src/lib/app/accommodation.ts');
+    const editPage = readText('src/scripts/pages/trip-edit.ts');
+    const model = readText('src/lib/app/models.ts');
+    const page = readText('src/scripts/pages/trip-accommodation.ts');
+    const tripReaders = [
+      readText('src/lib/firebase/trip-reads.ts'),
+      readText('src/lib/firebase/trip-rest.ts'),
+      readText('src/lib/firebase/trips.ts'),
+    ];
+
+    assert.match(fields, /name="accommodationAccessDetails"/);
+    assert.match(accommodation, /data\.get\('accommodationAccessDetails'\)/);
+    assert.match(editPage, /trip\.accommodation\?\.accessDetails/);
+    assert.match(model, /accessDetails\?: string/);
+    assert.match(page, /trip\.accommodation\.accessDetails/);
+    tripReaders.forEach((reader) => assert.match(reader, /accessDetails/));
+  });
 });

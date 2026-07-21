@@ -66,6 +66,18 @@ function renderAccommodationView(locale: Locale, trip: TripRecord) {
           )}</dd>
         </div>
         ${
+          trip.accommodation.accessDetails
+            ? `
+              <div>
+                <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-text-soft)]">${escapeHtml(
+                  t('accommodation.form.accessDetails'),
+                )}</dt>
+                <dd class="mt-1 whitespace-pre-wrap text-base text-[var(--color-text)]">${escapeHtml(trip.accommodation.accessDetails)}</dd>
+              </div>
+            `
+            : ''
+        }
+        ${
           hasAccommodationLocation(trip.accommodation)
             ? `
               <div class="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)]">
@@ -145,6 +157,8 @@ export function mountTripAccommodationPage({ locale }: { locale: Locale }) {
 
     (form.elements.namedItem('accommodationName') as HTMLInputElement).value =
       trip.accommodation?.name ?? '';
+    (form.elements.namedItem('accommodationAccessDetails') as HTMLTextAreaElement).value =
+      trip.accommodation?.accessDetails ?? '';
     (form.elements.namedItem('accommodationLocationName') as HTMLInputElement).value =
       trip.accommodation?.locationName ?? '';
     (form.elements.namedItem('accommodationLocationLat') as HTMLInputElement).value =

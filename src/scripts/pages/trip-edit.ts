@@ -52,6 +52,8 @@ export function mountTripEditPage({ locale }: { locale: Locale }) {
     (form.elements.namedItem('status') as HTMLSelectElement).value = trip.status;
     (form.elements.namedItem('accommodationName') as HTMLInputElement).value =
       trip.accommodation?.name ?? '';
+    (form.elements.namedItem('accommodationAccessDetails') as HTMLTextAreaElement).value =
+      trip.accommodation?.accessDetails ?? '';
     (form.elements.namedItem('accommodationLocationName') as HTMLInputElement).value =
       trip.accommodation?.locationName ?? '';
     (form.elements.namedItem('accommodationLocationLat') as HTMLInputElement).value =

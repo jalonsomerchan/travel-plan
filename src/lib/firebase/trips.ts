@@ -78,6 +78,7 @@ function mapTripAccommodationRecord(value: unknown): TripAccommodationRecord | u
 
   return {
     name,
+    accessDetails: data.accessDetails ? String(data.accessDetails) : undefined,
     locationName: data.locationName ? String(data.locationName) : undefined,
     locationLat: typeof data.locationLat === 'number' ? data.locationLat : undefined,
     locationLng: typeof data.locationLng === 'number' ? data.locationLng : undefined,

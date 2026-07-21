@@ -62,6 +62,7 @@ function getAccommodation(fields: FirestoreFields): TripAccommodationRecord | un
 
   return {
     name,
+    accessDetails: getString(accommodation, 'accessDetails') || undefined,
     locationName: getString(accommodation, 'locationName') || undefined,
     locationLat: getNumber(accommodation, 'locationLat'),
     locationLng: getNumber(accommodation, 'locationLng'),

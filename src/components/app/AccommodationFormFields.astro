@@ -18,6 +18,18 @@ const t = useTranslations(locale);
     <input class="field-input" id={`${prefix}-accommodation-name`} name="accommodationName" />
     <p class="mt-2 text-sm text-[var(--color-text-soft)]">{t('accommodation.form.optionalHint')}</p>
   </div>
+  <div>
+    <label class="field-label" for={`${prefix}-accommodation-access-details`}>
+      {t('accommodation.form.accessDetails')}
+    </label>
+    <textarea
+      class="field-input min-h-28 resize-y"
+      id={`${prefix}-accommodation-access-details`}
+      name="accommodationAccessDetails"
+      rows="4"
+    ></textarea>
+    <p class="mt-2 text-sm text-[var(--color-text-soft)]">{t('accommodation.form.accessDetailsHint')}</p>
+  </div>
   <LocationPickerFields
     clearButtonName={t('accommodation.location.clear')}
     latFieldName="accommodationLocationLat"

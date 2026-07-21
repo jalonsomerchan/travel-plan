@@ -24,6 +24,7 @@ export type ChecklistItemStatus = (typeof checklistItemStatusValues)[number];
 
 export interface TripAccommodationRecord {
   name: string;
+  accessDetails?: string;
   locationName?: string;
   locationLat?: number;
   locationLng?: number;

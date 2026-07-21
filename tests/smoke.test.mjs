@@ -377,4 +377,16 @@ describe('project smoke checks', () => {
       );
     });
   });
+
+  it('keeps section shells close to the page top with shared spacing', () => {
+    const appShell = readText('src/components/app/AppShell.astro');
+    const landingPage = readText('src/components/pages/LandingPage.astro');
+    const publicInfoPage = readText('src/components/pages/PublicInfoPage.astro');
+    const styles = readText('src/styles/global.css');
+
+    [appShell, landingPage, publicInfoPage].forEach((source) => {
+      assert.match(source, /page-shell-container/);
+    });
+    assert.match(styles, /\.page-shell-container\s*\{\s*padding-top: var\(--space-3\);/);
+  });
 });

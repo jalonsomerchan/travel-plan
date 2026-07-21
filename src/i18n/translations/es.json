@@ -461,6 +461,8 @@
   "accommodation.status.empty": "Sin alojamiento",
   "accommodation.distanceLabel": "Distancia al alojamiento",
   "accommodation.form.name": "Nombre del alojamiento",
+  "accommodation.form.accessDetails": "Datos de acceso",
+  "accommodation.form.accessDetailsHint": "Añade instrucciones, códigos o indicaciones útiles para entrar. Es opcional.",
   "accommodation.form.location": "Localización del alojamiento",
   "accommodation.form.optionalHint": "Si no necesitas alojamiento, puedes dejar este bloque vacío.",
   "accommodation.form.helper": "Guarda el alojamiento para abrirlo rápido en Google Maps y calcular distancias con los planes.",

@@ -39,6 +39,7 @@ export function getAccommodationInputFromForm(form: HTMLFormElement) {
 
   return {
     name,
+    accessDetails: String(data.get('accommodationAccessDetails') ?? '').trim() || undefined,
     locationName: String(data.get('accommodationLocationName') ?? '').trim() || undefined,
     locationLat: locationLat ? Number(locationLat) : undefined,
     locationLng: locationLng ? Number(locationLng) : undefined,
