@@ -17,7 +17,10 @@ const items = [
   { href: getLocalizedPath('/app/calendar/all/', locale), key: 'calendar', label: t('calendar.breadcrumb'), icon: 'M5 4.5h14a2 2 0 0 1 2 2V20H3V6.5a2 2 0 0 1 2-2ZM3 9h18M8 2v5M16 2v5' },
   { href: getLocalizedPath('/app/trip-invites/', locale), key: 'invites', label: t('dashboard.goInvites'), icon: 'M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-4A4.5 4.5 0 0 0 3 18.5V20M9.5 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM18 8v6M15 11h6' },
 ];
-const specialPaths = items.slice(1).map((item) => stripBasePath(item.href).replace(/\/$/, ''));
+const specialPaths = [
+  ...items.slice(1).map((item) => stripBasePath(item.href).replace(/\/$/, '')),
+  stripBasePath(getLocalizedPath('/app/what-to-do/', locale)).replace(/\/$/, ''),
+];
 const isActive = (key: string, href: string) => {
   const path = stripBasePath(href).replace(/\/$/, '');
 

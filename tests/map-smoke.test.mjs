@@ -27,15 +27,25 @@ describe('map smoke checks', () => {
     });
   });
 
-  it('keeps map layers centralized with attribution and without private tokens', () => {
+  it('keeps the three Google map layers centralized without private tokens', () => {
     const mapLayers = readText('src/config/map-layers.ts');
+    const globalTodayMap = readText('src/scripts/pages/global-today-map.ts');
+    const accommodationMap = readText('src/scripts/pages/trip-accommodation.ts');
 
-    assert.match(mapLayers, /defaultMapLayerId/);
+    assert.match(mapLayers, /defaultMapLayerId = 'roadmap'/);
     assert.match(mapLayers, /mapLayers/);
     assert.match(mapLayers, /urlTemplate/);
     assert.match(mapLayers, /attribution/);
     assert.match(mapLayers, /theme/);
-    assert.match(mapLayers, /OpenStreetMap contributors/);
+    assert.match(mapLayers, /lyrs=m&x=\{x\}&y=\{y\}&z=\{z\}/);
+    assert.match(mapLayers, /lyrs=s&x=\{x\}&y=\{y\}&z=\{z\}/);
+    assert.match(mapLayers, /lyrs=y&x=\{x\}&y=\{y\}&z=\{z\}/);
+    assert.equal((mapLayers.match(/id: '(?:roadmap|satellite|hybrid)'/g) ?? []).length, 3);
+    assert.doesNotMatch(mapLayers, /openstreetmap|cartocdn|arcgisonline/i);
+    assert.match(globalTodayMap, /addMapLayerSelector\(map, t\)/);
+    assert.match(accommodationMap, /addMapLayerSelector\(map, t\)/);
+    assert.doesNotMatch(globalTodayMap, /L\.tileLayer/);
+    assert.doesNotMatch(accommodationMap, /L\.tileLayer/);
     assert.match(mapLayers, /mapPoiCategories/);
     assert.match(mapLayers, /mapPoiLimit/);
     assert.doesNotMatch(mapLayers, /api[_-]?key|token|secret/i);

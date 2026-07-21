@@ -1397,26 +1397,19 @@ dialog::backdrop {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38);
 }
 
-.map-layer-swatch--voyager {
+.map-layer-swatch--roadmap {
   background:
     linear-gradient(145deg, #b7d7a8 0%, #d9ead3 25%, #fefefe 25%, #fefefe 48%, #ead6c4 48%, #ead6c4 68%, #f7d9a6 68%, #f7d9a6 100%);
 }
 
-.map-layer-swatch--osm {
-  background:
-    linear-gradient(145deg, #d6eadf 0%, #d6eadf 28%, #ffffff 28%, #ffffff 58%, #dccfbe 58%, #dccfbe 78%, #f2dc9a 78%, #f2dc9a 100%);
-}
-
-.map-layer-swatch--light {
-  background: linear-gradient(145deg, #f5f7fa 0%, #edf2f7 100%);
-}
-
-.map-layer-swatch--dark {
-  background: linear-gradient(145deg, #0f172a 0%, #334155 100%);
-}
-
 .map-layer-swatch--satellite {
   background: linear-gradient(145deg, #4a6b48 0%, #7b8d58 40%, #8c6d48 70%, #d2b48c 100%);
+}
+
+.map-layer-swatch--hybrid {
+  background:
+    linear-gradient(145deg, transparent 0%, transparent 45%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0.85) 52%, transparent 52%),
+    linear-gradient(145deg, #354f35 0%, #708254 44%, #755a3c 72%, #bca27e 100%);
 }
 
 .map-tool-label,

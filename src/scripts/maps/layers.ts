@@ -1,9 +1,5 @@
 import L from 'leaflet';
-import {
-  defaultMapLayerId,
-  mapLayers,
-  type MapLayerConfig,
-} from '../../config/map-layers';
+import { defaultMapLayerId, mapLayers, type MapLayerConfig } from '../../config/map-layers';
 
 export type MapTranslate = (key: string) => string;
 
@@ -14,10 +10,6 @@ function createTileLayer(layer: MapLayerConfig) {
     attribution: layer.attribution,
     maxZoom: layer.maxZoom,
   };
-
-  if (layer.subdomains) {
-    options.subdomains = layer.subdomains;
-  }
 
   return L.tileLayer(layer.urlTemplate, options);
 }
@@ -45,13 +37,14 @@ function positionPortalPanel(panel: HTMLElement, trigger: HTMLElement) {
   const panelHeight = panel.getBoundingClientRect().height;
   const left = Math.min(
     Math.max(margin, triggerRect.right - panelWidth),
-    window.innerWidth - panelWidth - margin,
+    window.innerWidth - panelWidth - margin
   );
   const preferredTop = triggerRect.bottom + margin;
   const fallbackTop = triggerRect.top - panelHeight - margin;
-  const top = preferredTop + panelHeight + margin <= window.innerHeight
-    ? preferredTop
-    : Math.max(margin, fallbackTop);
+  const top =
+    preferredTop + panelHeight + margin <= window.innerHeight
+      ? preferredTop
+      : Math.max(margin, fallbackTop);
 
   panel.style.position = 'fixed';
   panel.style.right = 'auto';

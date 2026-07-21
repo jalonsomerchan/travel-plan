@@ -9,61 +9,39 @@ export interface MapLayerConfig {
   attribution: string;
   theme: MapLayerTheme;
   maxZoom?: number;
-  subdomains?: string | string[];
 }
 
-export const defaultMapLayerId = 'voyager';
+export const defaultMapLayerId = 'roadmap';
 
 export const mapLayers: MapLayerConfig[] = [
   {
-    id: 'voyager',
-    labelKey: 'map.layers.voyager',
-    urlTemplate: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    id: 'roadmap',
+    labelKey: 'map.layers.roadmap',
+    urlTemplate: 'https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+    attribution: 'Map data &copy; Google',
     theme: 'mixed',
-    maxZoom: 20,
-    subdomains: 'abcd',
-  },
-  {
-    id: 'osm',
-    labelKey: 'map.layers.osm',
-    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
-    theme: 'mixed',
-    maxZoom: 19,
-  },
-  {
-    id: 'light',
-    labelKey: 'map.layers.light',
-    urlTemplate: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-    theme: 'light',
-    maxZoom: 20,
-    subdomains: 'abcd',
-  },
-  {
-    id: 'dark',
-    labelKey: 'map.layers.dark',
-    urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-    theme: 'dark',
-    maxZoom: 20,
-    subdomains: 'abcd',
+    maxZoom: 21,
   },
   {
     id: 'satellite',
     labelKey: 'map.layers.satellite',
-    urlTemplate:
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution:
-      'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+    urlTemplate: 'https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+    attribution: 'Imagery &copy; Google',
     theme: 'mixed',
-    maxZoom: 19,
+    maxZoom: 21,
+  },
+  {
+    id: 'hybrid',
+    labelKey: 'map.layers.hybrid',
+    urlTemplate: 'https://mt0.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+    attribution: 'Map data & imagery &copy; Google',
+    theme: 'mixed',
+    maxZoom: 21,
   },
 ];
 
 export const mapPoiLimit = Math.min(nearbyPoiResultLimit, 20);
 
 export const mapPoiCategories = nearbyPoiCategories.filter((category) =>
-  ['food', 'culture', 'transport', 'parks'].includes(category.id),
+  ['food', 'culture', 'transport', 'parks'].includes(category.id)
 );

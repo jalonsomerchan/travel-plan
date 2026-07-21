@@ -15,6 +15,7 @@ const t = useTranslations(locale);
 const homeUrl = getLocalizedPath('/', locale);
 const dashboardUrl = getLocalizedPath('/app/', locale);
 const globalCalendarUrl = getLocalizedPath('/app/calendar/all/', locale);
+const whatToDoUrl = getLocalizedPath('/app/what-to-do/', locale);
 const alternateLocales = getAlternateLocales(locale);
 const currentPath = stripBasePath(Astro.url.pathname).replace(/\/$/, '') || '/';
 const normalizePath = (path: string) => stripBasePath(path).replace(/\/$/, '') || '/';
@@ -22,6 +23,7 @@ const isHome = currentPath === normalizePath(homeUrl);
 const isDashboard = currentPath.startsWith(normalizePath(dashboardUrl));
 const isDashboardHome = currentPath === normalizePath(dashboardUrl);
 const isCalendar = currentPath.startsWith(normalizePath(globalCalendarUrl));
+const isWhatToDo = currentPath.startsWith(normalizePath(whatToDoUrl));
 const brandUrl = appMode ? dashboardUrl : homeUrl;
 const isBrandCurrent = appMode ? isDashboardHome : isHome;
 ---
@@ -58,7 +60,8 @@ const isBrandCurrent = appMode ? isDashboardHome : isHome;
         <div class="site-menu__panel absolute right-0 top-[calc(100%+0.75rem)] grid min-w-64 gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-raised)] p-3 shadow-[var(--shadow-md)]">
           <nav aria-label={t('nav.main')} class="grid gap-1 text-sm font-semibold text-[var(--color-text-muted)]">
             <a class="site-nav__link rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={homeUrl} aria-current={isHome ? 'page' : undefined}>{t('nav.home')}</a>
-            <a class="site-nav__link rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={dashboardUrl} aria-current={isDashboard && !isCalendar ? 'page' : undefined}>{t('nav.dashboard')}</a>
+            <a class="site-nav__link rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={dashboardUrl} aria-current={isDashboard && !isCalendar && !isWhatToDo ? 'page' : undefined}>{t('nav.dashboard')}</a>
+            <a class="site-nav__link rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={whatToDoUrl} aria-current={isWhatToDo ? 'page' : undefined}>{t('appNav.whatToDo')}</a>
             <a class="site-nav__link rounded-[var(--radius-md)] px-3 py-2.5 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={globalCalendarUrl} aria-current={isCalendar ? 'page' : undefined}>{t('nav.calendar')}</a>
           </nav>
           <div class="flex items-center justify-between gap-2 border-t border-[var(--color-border)] pt-3">
@@ -82,7 +85,8 @@ const isBrandCurrent = appMode ? isDashboardHome : isHome;
     <div class="hidden items-center gap-3 md:flex">
       <nav aria-label={t('nav.main')} class="site-nav flex flex-wrap items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-1 text-sm text-[var(--color-text-muted)]">
         <a class="site-nav__link rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={homeUrl} aria-current={isHome ? 'page' : undefined}>{t('nav.home')}</a>
-        <a class="site-nav__link rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={dashboardUrl} aria-current={isDashboard && !isCalendar ? 'page' : undefined}>{t('nav.dashboard')}</a>
+        <a class="site-nav__link rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={dashboardUrl} aria-current={isDashboard && !isCalendar && !isWhatToDo ? 'page' : undefined}>{t('nav.dashboard')}</a>
+        <a class="site-nav__link rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={whatToDoUrl} aria-current={isWhatToDo ? 'page' : undefined}>{t('appNav.whatToDo')}</a>
         <a class="site-nav__link rounded-full px-3 py-2 transition hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]" href={globalCalendarUrl} aria-current={isCalendar ? 'page' : undefined}>{t('nav.calendar')}</a>
       </nav>
       <div class="flex items-center gap-2">

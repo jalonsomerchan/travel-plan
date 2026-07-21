@@ -18,6 +18,7 @@ import { getAppUrl } from '../../lib/app/routes';
 import { observeSession } from '../../lib/firebase/session';
 import { getTripOnce } from '../../lib/firebase/trip-reads';
 import { updateTrip } from '../../lib/firebase/trips';
+import { addMapLayerSelector } from '../maps/layers';
 import { addCurrentLocationControl } from '../maps/location';
 import {
   ensureFirebaseReady,
@@ -49,21 +50,21 @@ function renderAccommodationView(locale: Locale, trip: TripRecord) {
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p class="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--color-primary)]">${escapeHtml(
-            trip.name,
+            trip.name
           )}</p>
           <h2 class="mt-2 text-2xl font-black">${escapeHtml(trip.accommodation.name)}</h2>
           <p class="mt-2 text-sm text-[var(--color-text-soft)]">${escapeHtml(
-            formatDateRange(trip.startDate, trip.endDate, locale),
+            formatDateRange(trip.startDate, trip.endDate, locale)
           )}</p>
         </div>
       </div>
       <dl class="mt-6 grid gap-4">
         <div>
           <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-text-soft)]">${escapeHtml(
-            t('accommodation.form.location'),
+            t('accommodation.form.location')
           )}</dt>
           <dd class="mt-1 text-base text-[var(--color-text)]">${escapeHtml(
-            getAccommodationLocationLabel(trip.accommodation),
+            getAccommodationLocationLabel(trip.accommodation)
           )}</dd>
         </div>
         ${
@@ -71,7 +72,7 @@ function renderAccommodationView(locale: Locale, trip: TripRecord) {
             ? `
               <div>
                 <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-text-soft)]">${escapeHtml(
-                  t('accommodation.form.accessDetails'),
+                  t('accommodation.form.accessDetails')
                 )}</dt>
                 <dd class="mt-1 whitespace-pre-wrap text-base text-[var(--color-text)]">${escapeHtml(trip.accommodation.accessDetails)}</dd>
               </div>
@@ -108,18 +109,16 @@ function renderAccommodationView(locale: Locale, trip: TripRecord) {
       scrollWheelZoom: false,
     }).setView([trip.accommodation.locationLat, trip.accommodation.locationLng], 15);
 
-    L.control.zoom({
-      position: 'topleft',
-      zoomInTitle: t('map.zoom.in'),
-      zoomOutTitle: t('map.zoom.out'),
-    }).addTo(map);
+    L.control
+      .zoom({
+        position: 'topleft',
+        zoomInTitle: t('map.zoom.in'),
+        zoomOutTitle: t('map.zoom.out'),
+      })
+      .addTo(map);
 
     addCurrentLocationControl(map, t, { centerOnLocation: true });
-
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-    }).addTo(map);
+    addMapLayerSelector(map, t);
 
     L.circleMarker([trip.accommodation.locationLat, trip.accommodation.locationLng], {
       radius: 10,
@@ -192,7 +191,7 @@ export function mountTripAccommodationPage({ locale }: { locale: Locale }) {
       const mapUrl = hasAccommodationLocation(trip.accommodation)
         ? getGoogleMapsPlaceUrlFromCoordinates(
             trip.accommodation.locationLat,
-            trip.accommodation.locationLng,
+            trip.accommodation.locationLng
           )
         : trip.accommodation?.locationName
           ? getGoogleMapsPlaceUrl(trip.accommodation.locationName)
@@ -240,7 +239,11 @@ export function mountTripAccommodationPage({ locale }: { locale: Locale }) {
       });
       setMessage(message, t('accommodation.form.saved'), 'success');
     } catch (error) {
-      setMessage(message, error instanceof Error ? error.message : t('accommodation.form.error'), 'danger');
+      setMessage(
+        message,
+        error instanceof Error ? error.message : t('accommodation.form.error'),
+        'danger'
+      );
     } finally {
       setButtonBusy(button, false, t('accommodation.form.save'), t('common.saving'));
     }

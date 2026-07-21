@@ -137,6 +137,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/components/pages/PublicInfoPage.astro`: paginas publicas informativas por slug.
 - `src/components/pages/DashboardPage.astro`: dashboard autenticado.
 - `src/components/pages/GlobalTodayPage.astro`: vista global de planes de hoy.
+- `src/components/pages/WhatToDoPage.astro`: vista de los cinco planes abiertos mas cercanos a la ubicacion actual.
 - `src/components/pages/GlobalCalendarPage.astro`: calendario global.
 - `src/components/pages/GlobalChecklistsPage.astro`: checklists globales.
 - `src/components/pages/TripCreatePage.astro`: creacion de viajes.
@@ -182,6 +183,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/lib/app/weather.ts`: obtencion y normalizacion de meteorologia.
 - `src/lib/app/weather-cache.ts`: cache de resultados meteorologicos.
 - `src/lib/app/global-today.ts`: logica para la vista global de hoy.
+- `src/lib/app/what-to-do.ts`: seleccion y limite de los planes pendientes o propuestos mas cercanos.
 - `src/lib/app/accommodation.ts`: modelo y helpers de alojamiento.
 - `src/lib/app/invite-share.ts`: helpers para compartir invitaciones.
 - `src/lib/app/plan-category-colors.ts`: colores por categoria de plan.
@@ -243,6 +245,9 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 ## Scripts de cliente por pagina
 
 - `src/scripts/pages/*.ts`: comportamiento de cliente dividido por vista para dashboard, viajes, planes, mapas, checklists, calendario, IA, POIs, equipaje, alojamiento e invitaciones.
+- `src/scripts/pages/what-to-do.ts`: carga autenticada, geolocalizacion y suscripciones de la vista Que hacer.
+- `src/scripts/pages/what-to-do-render.ts`: render seguro y completo de los cinco planes mas cercanos.
+- `src/scripts/pages/what-to-do-card.ts`: tarjeta detallada reutilizable de cada candidato cercano.
 - `src/scripts/pages/dashboard-trip-card.ts`: render compartido de tarjetas de viaje y sus tooltips de estado y jerarquia.
 - `src/scripts/maps/*.ts`: integracion de Leaflet, Google Maps, capas, marcadores, visibilidad, geolocalizacion, POIs y controles moviles.
 - `src/scripts/pwa/register-service-worker.ts`: registro del service worker.
@@ -260,6 +265,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `tests/plan-*.test.mjs`: fechas, estados, enlaces, ubicacion, colores y prompts de planes.
 - `tests/trip-*.test.mjs`: viajes, formularios, calendario, checklists, equipaje, POIs, IA, clima, miembros, invitaciones y borrado.
 - `tests/global-*.test.mjs`: vistas globales de hoy y checklists.
+- `tests/what-to-do.test.mjs`: rutas, i18n, limite, distancia e informacion de la vista Que hacer.
 - `tests/dashboard-*.test.mjs`: dashboard, invitaciones y mini viajes.
 - `tests/invite-flow.test.mjs`: flujo de invitaciones.
 - `tests/list-view-mode.test.mjs`: modo de vista de listas.

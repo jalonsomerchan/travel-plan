@@ -1,10 +1,8 @@
 {
   "map.layers.label": "Capa del mapa",
-  "map.layers.voyager": "Voyager",
-  "map.layers.osm": "OpenStreetMap",
-  "map.layers.light": "Positron",
-  "map.layers.dark": "Dark Matter",
+  "map.layers.roadmap": "Mapa estándar",
   "map.layers.satellite": "Satélite",
+  "map.layers.hybrid": "Híbrido",
   "map.zoom.in": "Acercar mapa",
   "map.zoom.out": "Alejar mapa",
   "map.location.button": "Mi ubicación",

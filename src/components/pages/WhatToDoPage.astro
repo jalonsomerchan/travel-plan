@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppBackButton from '../app/AppBackButton.astro';
+import AppShell from '../app/AppShell.astro';
+import DashboardSectionNav from '../app/DashboardSectionNav.astro';
+import LoadingState from '../app/LoadingState.astro';
+import Button from '../Button.astro';
+import type { Locale } from '../../config/site';
+import { getLocalizedPath, useTranslations } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const dashboardUrl = getLocalizedPath('/app/', locale);
+---
+
+<BaseLayout title={t('whatToDo.metaTitle')} description={t('whatToDo.metaDescription')} locale={locale}>
+  <AppShell
+    eyebrow={t('whatToDo.eyebrow')}
+    title={t('whatToDo.title')}
+    description={t('whatToDo.description')}
+    breadcrumbs={[
+      { label: t('nav.home'), href: getLocalizedPath('/', locale) },
+      { label: t('dashboard.breadcrumb'), href: dashboardUrl },
+      { label: t('whatToDo.breadcrumb') },
+    ]}
+    compactTop
+  >
+    <AppBackButton slot="topbar" fallbackHref={dashboardUrl} label={t('common.goBack')} />
+    <DashboardSectionNav slot="nav" locale={locale} />
+
+    <div slot="body" class="mt-8 border-t border-[var(--color-border)] pt-6">
+      <section
+        class="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-4 sm:flex-row sm:items-center sm:justify-between"
+        aria-labelledby="what-to-do-location-title"
+      >
+        <div class="min-w-0">
+          <h2 class="text-lg font-black text-[var(--color-text)]" id="what-to-do-location-title">
+            {t('whatToDo.location.title')}
+          </h2>
+          <p class="mt-1 text-sm text-[var(--color-text-muted)]">
+            {t('whatToDo.location.description')}
+          </p>
+          <p
+            class="mt-2 text-sm font-semibold text-[var(--color-text-muted)]"
+            data-what-to-do-location-status
+            role="status"
+            aria-live="polite"
+          >
+            {t('whatToDo.location.required')}
+          </p>
+        </div>
+        <Button type="button" variant="secondary" data-what-to-do-location-action>
+          {t('whatToDo.location.use')}
+        </Button>
+      </section>
+
+      <div class="mt-5" data-what-to-do-summary role="status" aria-live="polite"></div>
+
+      <div class="mt-6 grid gap-4" data-what-to-do-list>
+        <LoadingState label={t('common.loading')} />
+      </div>
+    </div>
+  </AppShell>
+
+  <script>
+    import { mountWhatToDoPage } from '../../scripts/pages/what-to-do';
+
+    mountWhatToDoPage({ locale: document.documentElement.lang });
+  </script>
+</BaseLayout>

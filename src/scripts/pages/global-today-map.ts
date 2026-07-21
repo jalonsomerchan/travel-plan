@@ -4,6 +4,7 @@ import type { Locale } from '../../config/site';
 import { escapeHtml } from '../../lib/app/dom';
 import type { TodayLocationState, TodayPlanItem } from '../../lib/app/global-today';
 import { getPlanLocationLabel, hasPlanLocation } from '../../lib/app/plan-location';
+import { addMapLayerSelector } from '../maps/layers';
 import { createPlanMarkerIcon } from '../maps/trip-markers';
 import { getCategoryLabel, getPageTranslator } from './shared';
 
@@ -18,7 +19,6 @@ export function createGlobalTodayMapController(locale: Locale) {
   const canvas = document.querySelector<HTMLElement>('[data-today-map-canvas]');
   const status = document.querySelector<HTMLElement>('[data-today-map-status]');
   let map: L.Map | null = null;
-  let tileLayer: L.TileLayer | null = null;
   let markerLayer: L.LayerGroup | null = null;
 
   function setStatus(message: string) {
@@ -42,10 +42,7 @@ export function createGlobalTodayMapController(locale: Locale) {
       scrollWheelZoom: false,
     }).setView([40.4168, -3.7038], 5);
 
-    tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-    }).addTo(map);
+    addMapLayerSelector(map, t);
     markerLayer = L.layerGroup().addTo(map);
 
     return map;
@@ -115,7 +112,9 @@ export function createGlobalTodayMapController(locale: Locale) {
       bounds.extend(latLng);
 
       L.marker(latLng, {
-        icon: createPlanMarkerIcon(item.plan, locale, { emphasized: typeof item.distanceKm === 'number' }),
+        icon: createPlanMarkerIcon(item.plan, locale, {
+          emphasized: typeof item.distanceKm === 'number',
+        }),
         keyboard: true,
         title: item.plan.name,
       })
@@ -125,7 +124,7 @@ export function createGlobalTodayMapController(locale: Locale) {
             escapeHtml(item.trip.name),
             escapeHtml(categoryLabel),
             escapeHtml(getPlanLocationLabel(item.plan) || t('today.card.noLocation')),
-          ].join('<br />'),
+          ].join('<br />')
         )
         .addTo(markerLayer);
     });
@@ -146,7 +145,7 @@ export function createGlobalTodayMapController(locale: Locale) {
 
     const activeMap = ensureMap();
 
-    if (!activeMap || !markerLayer || !tileLayer) {
+    if (!activeMap || !markerLayer) {
       canvas.hidden = true;
       setStatus(t('today.map.unavailable'));
       return;

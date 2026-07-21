@@ -5,6 +5,7 @@ export type AppView =
   | 'dashboard'
   | 'checklists'
   | 'today'
+  | 'what-to-do'
   | 'trip'
   | 'trip-plan-suggestions'
   | 'trip-ai-prompt'
@@ -29,6 +30,7 @@ const appPaths: Record<AppView, string> = {
   dashboard: 'app',
   checklists: 'app/checklists',
   today: 'app/today',
+  'what-to-do': 'app/what-to-do',
   trip: 'app/trip',
   'trip-plan-suggestions': 'app/trip-plan-suggestions',
   'trip-ai-prompt': 'app/trip-ai-prompt',
@@ -59,7 +61,7 @@ export function getLocalizedAppPath(locale: Locale, view: AppView) {
 export function getAppUrl(
   locale: Locale,
   view: AppView,
-  params: Record<string, string | undefined> = {},
+  params: Record<string, string | undefined> = {}
 ) {
   const url = new URL(getLocalizedAppPath(locale, view), window.location.origin);
 

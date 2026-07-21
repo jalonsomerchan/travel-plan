@@ -38,6 +38,8 @@ import tripPoisAiPromptEn from './feature-translations/trip-pois-ai-prompt/en.js
 import tripPoisAiPromptEs from './feature-translations/trip-pois-ai-prompt/es.json';
 import tripValidationEn from './feature-translations/trip-validation/en.json';
 import tripValidationEs from './feature-translations/trip-validation/es.json';
+import whatToDoEn from './feature-translations/what-to-do/en.json';
+import whatToDoEs from './feature-translations/what-to-do/es.json';
 
 export type TranslationKey =
   | keyof typeof es
@@ -58,7 +60,8 @@ export type TranslationKey =
   | keyof typeof tripAiPromptEs
   | keyof typeof tripFormLayoutEs
   | keyof typeof tripPoisAiPromptEs
-  | keyof typeof tripValidationEs;
+  | keyof typeof tripValidationEs
+  | keyof typeof whatToDoEs;
 
 type TranslationDictionary = Record<string, string>;
 
@@ -83,6 +86,7 @@ const translations: Record<Locale, TranslationDictionary> = {
     ...tripFormLayoutEs,
     ...tripPoisAiPromptEs,
     ...tripValidationEs,
+    ...whatToDoEs,
   },
   en: {
     ...en,
@@ -104,6 +108,7 @@ const translations: Record<Locale, TranslationDictionary> = {
     ...tripFormLayoutEn,
     ...tripPoisAiPromptEn,
     ...tripValidationEn,
+    ...whatToDoEn,
   },
 };
 

@@ -1,10 +1,8 @@
 {
   "map.layers.label": "Map layer",
-  "map.layers.voyager": "Voyager",
-  "map.layers.osm": "OpenStreetMap",
-  "map.layers.light": "Positron",
-  "map.layers.dark": "Dark Matter",
+  "map.layers.roadmap": "Standard roadmap",
   "map.layers.satellite": "Satellite",
+  "map.layers.hybrid": "Hybrid",
   "map.zoom.in": "Zoom in",
   "map.zoom.out": "Zoom out",
   "map.location.button": "My location",

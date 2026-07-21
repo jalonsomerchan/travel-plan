@@ -14,11 +14,15 @@ Las capas disponibles se definen con:
 
 No se deben añadir capas que requieran tokens privados en el cliente. Si una capa necesita clave privada, debe implementarse mediante backend/proxy seguro o dejarse documentada como no disponible para frontend estático.
 
-## Proveedores actuales
+## Proveedor actual
 
-- OpenStreetMap estándar: capa por defecto, sin token privado. Se usa el host oficial sin subdominios para respetar su política actual de tiles.
-- CARTO light/dark: capas públicas claras y oscuras basadas en OpenStreetMap. Mantienen atribución a OpenStreetMap y CARTO.
-- Esri World Imagery: capa satélite pública sin token privado en esta integración. Mantiene la atribución de Esri y fuentes indicadas en la propia configuración.
+Todos los mapas usan las plantillas XYZ de Google configuradas en un único modulo:
+
+- mapa estandar: `https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}`;
+- satelite: `https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}`;
+- hibrido: `https://mt0.google.com/vt/lyrs=y&x={x}&y={y}&z={z}`.
+
+La capa estandar es la predeterminada. El selector comun permite cambiar a satelite o hibrido y conserva la eleccion localmente. Ninguna vista debe crear una `L.tileLayer` directamente: debe usar `addMapLayerSelector` para que proveedor, atribucion y persistencia sigan centralizados.
 
 ## Ubicación actual
 
