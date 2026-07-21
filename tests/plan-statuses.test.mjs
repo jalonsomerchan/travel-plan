@@ -121,7 +121,7 @@ describe('plan statuses', () => {
     const appShell = readText('src/components/app/AppShell.astro');
 
     assert.match(appShell, /shouldStartAtDashboard/);
-    assert.match(appShell, /breadcrumbs\[1\]\?\.href\?\.endsWith\('\/app\/'\)/);
+    assert.match(appShell, /normalizePath\(breadcrumbs\[1\]\?\.href\) === normalizePath\(dashboardUrl\)/);
     assert.match(appShell, /breadcrumbs\.slice\(1\)/);
     assert.match(appShell, /visibleBreadcrumbs/);
   });

@@ -31,12 +31,12 @@ describe('what to do view', () => {
   it('registers the base-aware route in the upper navigation', () => {
     const routes = readText('src/lib/app/routes.ts');
     const header = readText('src/components/Header.astro');
-    const sectionNav = readText('src/components/app/DashboardSectionNav.astro');
+    const navigation = readText('src/data/app-navigation.ts');
 
     assert.match(routes, /'what-to-do': 'app\/what-to-do'/);
-    assert.match(header, /getLocalizedPath\('\/app\/what-to-do\/'/);
-    assert.match(header, /appNav\.whatToDo/);
-    assert.match(sectionNav, /appNav\.whatToDo/);
+    assert.match(header, /getPrimaryAppNavigation/);
+    assert.match(navigation, /path: '\/app\/what-to-do\/'/);
+    assert.match(navigation, /appNav\.whatToDo/);
     assert.doesNotMatch(header, /href="\/app\/what-to-do/);
   });
 

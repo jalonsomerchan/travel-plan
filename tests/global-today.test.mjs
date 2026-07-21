@@ -30,12 +30,12 @@ describe('global today view', () => {
 
   it('registers today navigation and app route without hardcoded absolute links', () => {
     const routes = readText('src/lib/app/routes.ts');
-    const nav = readText('src/components/app/DashboardSectionNav.astro');
+    const nav = readText('src/data/app-navigation.ts');
 
     assert.match(routes, /'today'/);
     assert.match(routes, /today:\s*'app\/today'/);
     assert.match(nav, /appNav\.today/);
-    assert.match(nav, /getLocalizedPath\('\/app\/today\/'/);
+    assert.match(nav, /path: '\/app\/today\/'/);
   });
 
   it('keeps global today translations aligned and registered', () => {

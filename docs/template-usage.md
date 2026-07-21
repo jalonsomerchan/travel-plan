@@ -163,6 +163,24 @@ Patrón a evitar:
 </Container>
 ```
 
+### Convención de navegación de TravelPlan
+
+La navegación global de la aplicación tiene una única fuente de verdad en
+`src/data/app-navigation.ts`. El header de escritorio, el footer público y la
+barra inferior móvil deben consumir ese inventario, sin volver a declarar
+listas u órdenes propios.
+
+Las páginas con `tripContext` reciben automáticamente `TripSectionNav` desde
+`AppShell`. Las secciones estables del viaje viven en esa navegación; el menú
+`TripActionsMenu` se reserva para crear, usar IA o gestionar el viaje. No se
+debe duplicar un destino en ambos menús.
+
+Los enlaces de vuelta usan `AppBackButton` y deben apuntar a un destino
+predecible, no depender del historial del navegador. El selector de idioma
+conserva la ruta y los parámetros de consulta actuales. Las redirecciones a
+la portada usan `redirectHome(locale)` para respetar siempre `base`, también en
+subrutas y GitHub Pages.
+
 ## Reglas de SEO
 
 Toda página indexable debe tener:

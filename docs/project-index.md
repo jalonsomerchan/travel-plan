@@ -71,6 +71,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 
 ## Datos estaticos
 
+- `src/data/app-navigation.ts`: inventario ordenado y estado activo de la navegacion global compartida por header, footer y barra movil.
 - `src/data/public-pages.ts`: contenido estructurado de paginas publicas.
 - `src/data/public-page-routing.ts`: rutas y slugs de paginas publicas.
 - `src/data/public-page-ui.ts`: metadatos de UI para paginas publicas.
@@ -108,7 +109,6 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/components/app/AppBackButton.astro`: boton de vuelta compatible con rutas localizadas.
 - `src/components/app/AppSectionNav.astro`: navegacion entre secciones de app.
 - `src/components/app/MobileAppNav.astro`: barra de pestanas inferior para navegar por las vistas principales en movil.
-- `src/components/app/DashboardSectionNav.astro`: navegacion del dashboard.
 - `src/components/app/TripSectionNav.astro`: navegacion dentro de un viaje.
 - `src/components/app/TripNavigationTopbar.astro`: barra superior contextual de viaje.
 - `src/components/app/TripContextHeader.astro`: cabecera con contexto del viaje activo.
@@ -270,6 +270,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `tests/invite-flow.test.mjs`: flujo de invitaciones.
 - `tests/list-view-mode.test.mjs`: modo de vista de listas.
 - `tests/mobile-filter-and-list-actions.test.mjs`: filtros y acciones moviles.
+- `tests/navigation-consistency.test.mjs`: orden global compartido, navegacion persistente de viaje, vuelta contextual, breadcrumbs, cambio de idioma y redirecciones compatibles con `base`.
 - `tests/coordinates-distance.test.mjs`: calculo de distancias.
 - `tests/ios-input-zoom.test.mjs`: prevencion de zoom automatico en iOS.
 - `tests/offline-plan-writes.test.mjs`: escrituras offline de planes.

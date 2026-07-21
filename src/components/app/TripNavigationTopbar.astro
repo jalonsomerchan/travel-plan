@@ -1,6 +1,7 @@
 ---
 import type { Locale } from '../../config/site';
-import { useTranslations } from '../../i18n/ui';
+import { getLocalizedPath, useTranslations } from '../../i18n/ui';
+import { stripBasePath } from '../../utils/paths';
 import AppBackButton from './AppBackButton.astro';
 
 interface Props {
@@ -10,8 +11,16 @@ interface Props {
 
 const { locale, fallbackHref } = Astro.props;
 const t = useTranslations(locale);
+const normalizePath = (path: string) => stripBasePath(path).replace(/\/$/, '') || '/';
+const isTripOverview = normalizePath(Astro.url.pathname) === normalizePath(getLocalizedPath('/app/trip/', locale));
+const initialHref = isTripOverview ? fallbackHref : getLocalizedPath('/app/trip/', locale);
 ---
 
 <div class="app-shell-topbar-row">
-  <AppBackButton data-trip-back-button fallbackHref={fallbackHref} label={t('common.goBack')} />
+  <AppBackButton
+    data-trip-back-button
+    data-trip-query-param={isTripOverview ? undefined : 'trip'}
+    fallbackHref={initialHref}
+    label={isTripOverview ? t('trip.backToDashboard') : t('trip.backToTrip')}
+  />
 </div>

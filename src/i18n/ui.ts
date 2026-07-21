@@ -143,6 +143,16 @@ export function getLocalizedPath(path: string, locale: Locale): string {
   return withBasePath(joinPathSegments(locale, cleanPath));
 }
 
+export function getLocalizedCurrentPath(pathname: string, locale: Locale): string {
+  const segments = stripBasePath(pathname).split('/').filter(Boolean);
+
+  if (isLocale(segments[0])) {
+    segments.shift();
+  }
+
+  return getLocalizedPath(`/${segments.join('/')}/`, locale);
+}
+
 export function getAlternateLocales(currentLocale: Locale) {
   return locales.filter((locale) => locale !== currentLocale);
 }

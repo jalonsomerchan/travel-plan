@@ -9,7 +9,15 @@ import { subscribeTripPlans } from '../../lib/firebase/plans';
 import { observeSession } from '../../lib/firebase/session';
 import { createSubscriptionScope } from '../../lib/firebase/subscription-scope';
 import { subscribeTrip } from '../../lib/firebase/trips';
-import { ensureFirebaseReady, getCategoryLabel, getPageTranslator, getPlanStatusLabel, syncTripNavigation, syncTripShell } from './shared';
+import {
+  ensureFirebaseReady,
+  getCategoryLabel,
+  getPageTranslator,
+  getPlanStatusLabel,
+  redirectHome,
+  syncTripNavigation,
+  syncTripShell,
+} from './shared';
 import { ensureListViewToggle, initListViewMode } from './list-view-mode';
 
 function renderTimeline(locale: Locale, tripId: string, plans: PlanRecord[]) {
@@ -101,7 +109,6 @@ export function mountTripCalendarPage({ locale }: { locale: Locale }) {
   const params = new URL(window.location.href).searchParams;
   const tripId = params.get('trip') ?? '';
   const tripName = document.querySelector<HTMLElement>('[data-calendar-trip-name]');
-  const backLink = document.querySelector<HTMLAnchorElement>('#calendar-back-trip-link');
   const subscriptions = createSubscriptionScope();
 
   if (!tripId) {
@@ -118,17 +125,13 @@ export function mountTripCalendarPage({ locale }: { locale: Locale }) {
   initListViewMode(locale);
   syncTripNavigation(locale, tripId);
 
-  if (backLink) {
-    backLink.href = getAppUrl(locale, 'trip', { trip: tripId });
-  }
-
   window.addEventListener('pagehide', () => subscriptions.clear(), { once: true });
 
   observeSession((user) => {
     subscriptions.clear();
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

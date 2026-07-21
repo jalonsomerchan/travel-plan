@@ -12,7 +12,7 @@ import { subscribePendingInvites, subscribeUserTrips } from '../../lib/firebase/
 import { getPendingChecklistItemsCount, subscribeTripsChecklistItems } from './checklist-summary';
 import { renderDashboardTripCard } from './dashboard-trip-card';
 import { ensureListViewToggle, initListViewMode } from './list-view-mode';
-import { bindSignOut, ensureFirebaseReady, getPageTranslator, revealAppShell } from './shared';
+import { bindSignOut, ensureFirebaseReady, getPageTranslator, redirectHome, revealAppShell } from './shared';
 
 type DashboardDebugState = {
   enabled: boolean;
@@ -346,7 +346,7 @@ export function mountDashboardPage({ locale }: { locale: Locale }) {
 
     if (!user) {
       updateDashboardDebug({ tripsStatus: 'no-user', invitesStatus: 'no-user' });
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
     revealAppShell();

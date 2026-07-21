@@ -1,4 +1,4 @@
-import { type Locale } from '../../config/site';
+import { defaultLocale, type Locale } from '../../config/site';
 import { useTranslations } from '../../i18n/ui';
 import { getAccommodationLocationLabel } from '../../lib/app/accommodation';
 import { escapeHtml } from '../../lib/app/dom';
@@ -65,7 +65,7 @@ export function redirectTo(locale: Locale, view: Parameters<typeof getAppUrl>[1]
 }
 
 export function redirectHome(locale: Locale) {
-  window.location.href = locale === 'es' ? withBasePath('/') : withBasePath(`/${locale}/`);
+  window.location.href = locale === defaultLocale ? withBasePath('/') : withBasePath(`/${locale}/`);
 }
 
 export function bindSignOut(button: HTMLElement | null, locale: Locale) {
@@ -264,25 +264,32 @@ function setNavigationLinkHref(id: string, href: string) {
   }
 }
 
-function setBackButtonFallback(href: string) {
-  document.querySelectorAll<HTMLButtonElement>('[data-trip-back-button]').forEach((button) => {
-    button.dataset.fallbackHref = href;
+export function setAppBackLink(href: string, label?: string) {
+  document.querySelectorAll<HTMLAnchorElement>('[data-trip-back-button]').forEach((link) => {
+    link.href = href;
+
+    if (label) {
+      const labelTarget = link.querySelector<HTMLElement>('[data-app-back-label]');
+
+      if (labelTarget) {
+        labelTarget.textContent = label;
+      }
+    }
   });
 }
 
-export function setNavigationLinkHidden(id: string, hidden: boolean) {
-  const link = document.querySelector<HTMLAnchorElement>(`#${id}`);
-
-  if (link) {
-    link.hidden = hidden;
-  }
-}
-
 export function syncTripNavigation(locale: Locale, tripId: string) {
+  const t = getPageTranslator(locale);
   const tripUrl = getAppUrl(locale, 'trip', { trip: tripId });
+  const dashboardUrl = getAppUrl(locale, 'dashboard');
+  const tripOverviewPath = new URL(getAppUrl(locale, 'trip'), window.location.origin).pathname.replace(/\/$/, '');
+  const currentPath = window.location.pathname.replace(/\/$/, '');
   const accommodationMapsLink = document.querySelector<HTMLAnchorElement>('#trip-accommodation-maps-link');
 
-  setBackButtonFallback(tripUrl);
+  setAppBackLink(
+    currentPath === tripOverviewPath ? dashboardUrl : tripUrl,
+    currentPath === tripOverviewPath ? t('trip.backToDashboard') : t('trip.backToTrip'),
+  );
 
   setNavigationLinkHref('trip-plans-link', tripUrl);
   setNavigationLinkHref('trip-create-plan-link', getAppUrl(locale, 'plan-create', { trip: tripId }));
@@ -290,12 +297,10 @@ export function syncTripNavigation(locale: Locale, tripId: string) {
   setNavigationLinkHref('trip-checklist-link', getAppUrl(locale, 'trip-checklist', { trip: tripId }));
   setNavigationLinkHref('trip-luggage-link', getAppUrl(locale, 'trip-luggage', { trip: tripId }));
   setNavigationLinkHref('trip-weather-link', getAppUrl(locale, 'trip-weather', { trip: tripId }));
-  setNavigationLinkHref('trip-weather-action-link', getAppUrl(locale, 'trip-weather', { trip: tripId }));
   setNavigationLinkHref('trip-ai-link', getAppUrl(locale, 'trip-plan-suggestions', { trip: tripId }));
   setNavigationLinkHref('trip-ai-prompt-link', getAppUrl(locale, 'trip-ai-prompt', { trip: tripId }));
   setNavigationLinkHref('trip-accommodation-link', getAppUrl(locale, 'trip-accommodation', { trip: tripId }));
   setNavigationLinkHref('trip-pois-link', getAppUrl(locale, 'trip-pois', { trip: tripId }));
-  setNavigationLinkHref('trip-pois-action-link', getAppUrl(locale, 'trip-pois', { trip: tripId }));
   setNavigationLinkHref('trip-members-link', getAppUrl(locale, 'trip-members', { trip: tripId }));
   setNavigationLinkHref('trip-calendar-link', getAppUrl(locale, 'calendar', { trip: tripId }));
   setNavigationLinkHref('trip-map-link', getAppUrl(locale, 'map', { trip: tripId }));
@@ -312,6 +317,7 @@ export function syncTripParentNavigation(
   parentTrip?: Pick<TripRecord, 'id' | 'name'> | null,
   fallbackHref?: string,
 ) {
+  const t = getPageTranslator(locale);
   const parentTripLink = document.querySelector<HTMLAnchorElement>('[data-parent-trip-link]');
   const parentTripName = document.querySelector<HTMLElement>('[data-parent-trip-name]');
   const parentTripAction = document.querySelector<HTMLAnchorElement>('[data-parent-trip-action]');
@@ -319,7 +325,13 @@ export function syncTripParentNavigation(
   const defaultHref = fallbackHref ?? getAppUrl(locale, 'dashboard');
 
   if (!parentTrip) {
-    setBackButtonFallback(defaultHref);
+    const fallbackPath = new URL(defaultHref, window.location.origin).pathname.replace(/\/$/, '');
+    const tripPath = new URL(getAppUrl(locale, 'trip'), window.location.origin).pathname.replace(/\/$/, '');
+
+    setAppBackLink(
+      defaultHref,
+      fallbackPath === tripPath ? t('trip.backToTrip') : t('trip.backToDashboard'),
+    );
 
     if (parentTripBanner) {
       parentTripBanner.hidden = true;
@@ -342,7 +354,7 @@ export function syncTripParentNavigation(
   }
 
   const parentTripUrl = getAppUrl(locale, 'trip', { trip: parentTrip.id });
-  setBackButtonFallback(parentTripUrl);
+  setAppBackLink(parentTripUrl, t('trip.miniTrips.backToParent'));
 
   if (parentTripBanner) {
     parentTripBanner.hidden = false;

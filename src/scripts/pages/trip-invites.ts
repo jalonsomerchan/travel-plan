@@ -7,7 +7,7 @@ import { getFirebasePublicConfig } from '../../lib/firebase/config';
 import { observeSession } from '../../lib/firebase/session';
 import { createSubscriptionScope } from '../../lib/firebase/subscription-scope';
 import { acceptInvite, subscribePendingInvites } from '../../lib/firebase/trips';
-import { ensureFirebaseReady, getPageTranslator, getRoleLabel } from './shared';
+import { ensureFirebaseReady, getPageTranslator, getRoleLabel, redirectHome } from './shared';
 import { ensureListViewToggle, initListViewMode } from './list-view-mode';
 
 function renderInvites(locale: Locale, invites: TripInviteRecord[], user: User) {
@@ -77,7 +77,7 @@ export function mountTripInvitesPage({ locale }: { locale: Locale }) {
     subscriptions.clear();
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
     if (!user.email) {

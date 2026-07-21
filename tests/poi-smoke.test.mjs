@@ -116,7 +116,7 @@ describe('poi smoke checks', () => {
     assert.match(map, /centerOnLocation: false/);
     assert.match(rules, /match \/pointsOfInterest\/{pointId}/);
     assert.match(nav, /trip-pois-link/);
-    assert.match(actions, /trip-pois-action-link/);
+    assert.doesNotMatch(actions, /trip-pois-action-link/);
     assert.doesNotMatch(actions, /id: 'trip-pois-link'/);
   });
 });

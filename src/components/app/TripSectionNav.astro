@@ -1,26 +1,48 @@
 ---
 import type { Locale } from '../../config/site';
-import { useTranslations } from '../../i18n/ui';
+import { getLocalizedPath, useTranslations } from '../../i18n/ui';
+import { stripBasePath } from '../../utils/paths';
 import AppSectionNav from './AppSectionNav.astro';
 
 interface Props {
-  fallbackHref: string;
   locale: Locale;
 }
 
-const { fallbackHref, locale } = Astro.props;
+const { locale } = Astro.props;
 const t = useTranslations(locale);
+const normalizePath = (path: string) => stripBasePath(path).replace(/\/$/, '') || '/';
+const currentPath = normalizePath(Astro.url.pathname);
+const matches = (paths: string[]) =>
+  paths.some((path) => currentPath === normalizePath(getLocalizedPath(path, locale)));
+const sectionRoutes = [
+  {
+    key: 'plans',
+    paths: ['/app/trip/', '/app/plan/', '/app/plan-create/', '/app/plan-edit/', '/app/trip-plan-suggestions/', '/app/trip-ai-prompt/'],
+  },
+  { key: 'calendar', paths: ['/app/calendar/'] },
+  { key: 'map', paths: ['/app/map/'] },
+  { key: 'places', paths: ['/app/trip-pois/', '/app/trip-pois-ai/'] },
+  { key: 'weather', paths: ['/app/trip-weather/'] },
+  { key: 'accommodation', paths: ['/app/trip-accommodation/'] },
+  { key: 'checklist', paths: ['/app/trip-checklist/'] },
+  { key: 'luggage', paths: ['/app/trip-luggage/'] },
+];
+const activeSection = sectionRoutes.find((section) => matches(section.paths))?.key;
 ---
 
-<AppSectionNav
-  ariaLabel={t('trip.actionsMenu')}
-  items={[
-    { href: fallbackHref, id: 'trip-plans-link', label: t('appNav.plans') },
-    { href: fallbackHref, id: 'trip-checklist-link', label: t('tripChecklist.goChecklist') },
-    { href: fallbackHref, hidden: true, id: 'trip-luggage-link', label: t('tripLuggage.goLuggage') },
-    { href: fallbackHref, id: 'trip-weather-link', label: t('weather.navLabel') },
-    { href: fallbackHref, id: 'trip-calendar-link', label: t('calendar.breadcrumb') },
-    { href: fallbackHref, id: 'trip-map-link', label: t('map.breadcrumb') },
-    { href: fallbackHref, id: 'trip-pois-link', label: t('tripPois.breadcrumb') },
-  ]}
-/>
+<div class="trip-section-navigation">
+  <p class="app-section-nav-label">{t('trip.tabs.label')}</p>
+  <AppSectionNav
+    ariaLabel={t('trip.tabs.label')}
+    items={[
+      { current: activeSection === 'plans', href: getLocalizedPath('/app/trip/', locale), id: 'trip-plans-link', label: t('appNav.plans'), tripQueryParam: 'trip' },
+      { current: activeSection === 'calendar', href: getLocalizedPath('/app/calendar/', locale), id: 'trip-calendar-link', label: t('calendar.breadcrumb'), tripQueryParam: 'trip' },
+      { current: activeSection === 'map', href: getLocalizedPath('/app/map/', locale), id: 'trip-map-link', label: t('map.breadcrumb'), tripQueryParam: 'trip' },
+      { current: activeSection === 'places', href: getLocalizedPath('/app/trip-pois/', locale), id: 'trip-pois-link', label: t('trip.nav.places'), tripQueryParam: 'trip' },
+      { current: activeSection === 'weather', href: getLocalizedPath('/app/trip-weather/', locale), id: 'trip-weather-link', label: t('weather.navLabel'), tripQueryParam: 'trip' },
+      { current: activeSection === 'accommodation', href: getLocalizedPath('/app/trip-accommodation/', locale), id: 'trip-accommodation-link', label: t('trip.goAccommodation'), tripQueryParam: 'trip' },
+      { current: activeSection === 'checklist', href: getLocalizedPath('/app/trip-checklist/', locale), id: 'trip-checklist-link', label: t('tripChecklist.goChecklist'), tripQueryParam: 'trip' },
+      { current: activeSection === 'luggage', href: getLocalizedPath('/app/trip-luggage/', locale), id: 'trip-luggage-link', label: t('tripLuggage.goLuggage'), tripQueryParam: 'trip' },
+    ]}
+  />
+</div>

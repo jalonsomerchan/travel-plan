@@ -15,11 +15,11 @@ import {
   getChecklistStatusLabel,
   getChecklistStatusTone,
   getPageTranslator,
+  redirectHome,
   revealAppShell,
   setAppShellDescription,
   setAppShellMeta,
   setAppShellTitle,
-  setNavigationLinkHidden,
   setTripContextName,
   syncLuggageShell,
   syncTripNavigation,
@@ -142,7 +142,6 @@ export function mountTripLuggagePage({ locale }: { locale: Locale }) {
 
   initListViewMode(locale);
   syncTripNavigation(locale, tripId);
-  setNavigationLinkHidden('trip-luggage-link', true);
 
   const resetState = () => {
     currentTrip = null;
@@ -174,7 +173,7 @@ export function mountTripLuggagePage({ locale }: { locale: Locale }) {
     resetState();
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 
@@ -185,7 +184,6 @@ export function mountTripLuggagePage({ locale }: { locale: Locale }) {
         currentTrip = trip;
         tripLoaded = true;
         canAccessTrip = Boolean(trip && trip.memberIds.includes(user.uid));
-        setNavigationLinkHidden('trip-luggage-link', !canAccessTrip);
 
         if (trip) {
           if (!canAccessTrip) {

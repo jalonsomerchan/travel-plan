@@ -14,6 +14,8 @@ const t = useTranslations(locale);
   type="button"
   class="theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-[var(--color-text)] shadow-[var(--shadow-xs)] transition hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-soft)]"
   data-theme-toggle
+  data-light-label={t('theme.useLight')}
+  data-dark-label={t('theme.useDark')}
   aria-label={t('theme.toggle')}
   title={t('theme.toggle')}
 >
@@ -22,12 +24,22 @@ const t = useTranslations(locale);
 
 <script>
   const applyLabel = (button) => {
-    const icon = button?.querySelector('[data-theme-icon]');
+    if (!(button instanceof HTMLButtonElement)) return;
+
+    const icon = button.querySelector('[data-theme-icon]');
     const currentTheme = document.documentElement.dataset.theme ?? 'light';
+    const nextLabel = currentTheme === 'dark' ? button.dataset.lightLabel : button.dataset.darkLabel;
 
     if (icon) {
       icon.textContent = currentTheme === 'dark' ? '☀' : '☾';
     }
+
+    button.setAttribute('aria-label', nextLabel ?? '');
+    button.title = nextLabel ?? '';
+  };
+
+  const syncThemeButtons = () => {
+    document.querySelectorAll('[data-theme-toggle]').forEach(applyLabel);
   };
 
   document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
@@ -37,7 +49,7 @@ const t = useTranslations(locale);
       const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       document.documentElement.dataset.theme = nextTheme;
       localStorage.setItem('travelplan-theme', nextTheme);
-      applyLabel(button);
+      syncThemeButtons();
     });
   });
 </script>

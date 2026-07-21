@@ -23,6 +23,7 @@ import { initLocationPickers } from './plan-location-picker';
 import {
   ensureFirebaseReady,
   getPageTranslator,
+  redirectHome,
   revealAppShell,
   setAppShellDescription,
   setAppShellMeta,
@@ -298,7 +299,7 @@ export function mountTripPoisPage({ locale }: { locale: Locale }) {
     currentPoints = [];
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

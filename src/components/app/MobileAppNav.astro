@@ -1,7 +1,7 @@
 ---
 import type { Locale } from '../../config/site';
-import { getLocalizedPath, useTranslations } from '../../i18n/ui';
-import { stripBasePath } from '../../utils/paths';
+import { getActivePrimaryAppNavigation, getPrimaryAppNavigation } from '../../data/app-navigation';
+import { useTranslations } from '../../i18n/ui';
 
 interface Props {
   locale: Locale;
@@ -9,35 +9,16 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
-const currentPath = stripBasePath(Astro.url.pathname).replace(/\/$/, '');
-const items = [
-  { href: getLocalizedPath('/app/', locale), key: 'trips', label: t('appNav.trips'), icon: 'M3 7.5h18M5.5 7.5l1.3-3h10.4l1.3 3M5 7.5v11h14v-11M9 12h6' },
-  { href: getLocalizedPath('/app/today/', locale), key: 'today', label: t('appNav.today'), icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4l2.75 1.75' },
-  { href: getLocalizedPath('/app/checklists/', locale), key: 'checklists', label: t('appNav.checklists'), icon: 'm4 7 2 2 3-4M11 7h9M4 13l2 2 3-4M11 13h9M4 19l2 2 3-4M11 19h9' },
-  { href: getLocalizedPath('/app/calendar/all/', locale), key: 'calendar', label: t('calendar.breadcrumb'), icon: 'M5 4.5h14a2 2 0 0 1 2 2V20H3V6.5a2 2 0 0 1 2-2ZM3 9h18M8 2v5M16 2v5' },
-  { href: getLocalizedPath('/app/trip-invites/', locale), key: 'invites', label: t('dashboard.goInvites'), icon: 'M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-4A4.5 4.5 0 0 0 3 18.5V20M9.5 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM18 8v6M15 11h6' },
-];
-const specialPaths = [
-  ...items.slice(1).map((item) => stripBasePath(item.href).replace(/\/$/, '')),
-  stripBasePath(getLocalizedPath('/app/what-to-do/', locale)).replace(/\/$/, ''),
-];
-const isActive = (key: string, href: string) => {
-  const path = stripBasePath(href).replace(/\/$/, '');
-
-  if (key === 'trips') {
-    return specialPaths.every((specialPath) => !currentPath.startsWith(specialPath));
-  }
-
-  return currentPath.startsWith(path);
-};
+const items = getPrimaryAppNavigation(locale);
+const activeItem = getActivePrimaryAppNavigation(Astro.url.pathname, locale);
 ---
 
-<nav class="mobile-app-nav" aria-label={t('nav.main')}>
+<nav class="mobile-app-nav" aria-label={t('nav.app')}>
   {items.map((item) => (
     <a
       href={item.href}
       data-app-nav-key={item.key}
-      aria-current={isActive(item.key, item.href) ? 'page' : undefined}
+      aria-current={activeItem === item.key ? 'page' : undefined}
     >
       <span class="mobile-app-nav__selection" aria-hidden="true"></span>
       <svg class="mobile-app-nav__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">

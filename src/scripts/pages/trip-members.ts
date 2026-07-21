@@ -22,6 +22,7 @@ import {
   ensureFirebaseReady,
   getPageTranslator,
   getRoleLabel,
+  redirectHome,
   syncTripNavigation,
   syncTripParentNavigation,
   syncTripShell,
@@ -128,7 +129,6 @@ export function mountTripMembersPage({ locale }: { locale: Locale }) {
   const form = document.querySelector<HTMLFormElement>('#invite-form');
   const message = document.querySelector<HTMLElement>('#invite-message');
   const context = document.querySelector<HTMLElement>('[data-trip-context]');
-  const backLink = document.querySelector<HTMLAnchorElement>('#trip-members-back-link');
   const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]') ?? null;
   const shareButton = document.querySelector<HTMLButtonElement>('#invite-share-button');
   const t = getPageTranslator(locale);
@@ -147,10 +147,6 @@ export function mountTripMembersPage({ locale }: { locale: Locale }) {
 
   initListViewMode(locale);
   syncTripNavigation(locale, tripId);
-
-  if (backLink) {
-    backLink.href = getAppUrl(locale, 'trip', { trip: tripId });
-  }
 
   const clearSubscriptions = () => {
     subscriptions.clear();
@@ -175,7 +171,7 @@ export function mountTripMembersPage({ locale }: { locale: Locale }) {
     currentUser = user;
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

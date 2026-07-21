@@ -2,7 +2,6 @@ import type { User } from 'firebase/auth';
 import type { Locale } from '../../config/site';
 import { escapeHtml, setButtonBusy, setMessage } from '../../lib/app/dom';
 import { formatDateRange } from '../../lib/app/format';
-import { getAppUrl } from '../../lib/app/routes';
 import {
   type AiPlanSuggestion,
   type TripPlanSuggestionFilters,
@@ -40,7 +39,6 @@ export function mountTripPlanSuggestionsPage({ locale }: { locale: Locale }) {
   const formMessage = document.querySelector<HTMLElement>('#trip-ai-form-message');
   const context = document.querySelector<HTMLElement>('[data-trip-ai-context]');
   const progress = document.querySelector<HTMLElement>('[data-trip-ai-step-progress]');
-  const backLink = document.querySelector<HTMLAnchorElement>('#trip-ai-back-link');
   const resultsMessage = document.querySelector<HTMLElement>('[data-trip-ai-results-message]');
   const resultsList = document.querySelector<HTMLElement>('[data-trip-ai-results-list]');
   const resultsLoading = document.querySelector<HTMLElement>('[data-trip-ai-results-loading]');
@@ -70,10 +68,6 @@ export function mountTripPlanSuggestionsPage({ locale }: { locale: Locale }) {
   }
 
   syncTripNavigation(locale, tripId);
-
-  if (backLink) {
-    backLink.href = getAppUrl(locale, 'trip', { trip: tripId });
-  }
 
   const updateStepUi = () => {
     stepSections.forEach((section, index) => {

@@ -15,6 +15,7 @@ import {
   ensureFirebaseReady,
   formatTripDateRange,
   getPageTranslator,
+  redirectHome,
   syncTripParentNavigation,
   syncTripNavigation,
   syncTripShell,
@@ -26,7 +27,6 @@ export function mountTripEditPage({ locale }: { locale: Locale }) {
   const form = document.querySelector<HTMLFormElement>('#trip-form');
   const message = document.querySelector<HTMLElement>('#trip-form-message');
   const context = document.querySelector<HTMLElement>('[data-trip-context]');
-  const backLink = document.querySelector<HTMLAnchorElement>('#trip-edit-back-link');
   const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]') ?? null;
   const deleteButton = document.querySelector<HTMLButtonElement>('[data-trip-delete-button]');
   const t = getPageTranslator(locale);
@@ -34,7 +34,6 @@ export function mountTripEditPage({ locale }: { locale: Locale }) {
   if (!tripId || !form) return;
   if (!ensureFirebaseReady(locale)) return;
   syncTripNavigation(locale, tripId);
-  if (backLink) backLink.href = getAppUrl(locale, 'trip', { trip: tripId });
   initLocationPickers();
 
   const syncTripForm = (trip: TripRecord) => {
@@ -67,7 +66,7 @@ export function mountTripEditPage({ locale }: { locale: Locale }) {
 
   observeSession((user) => {
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

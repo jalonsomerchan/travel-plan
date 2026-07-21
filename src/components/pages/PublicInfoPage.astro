@@ -25,16 +25,20 @@ const ui = getPublicPageUi(locale);
 <BaseLayout title={page.title} description={page.description} locale={locale}>
   <Container class="page-shell-container pb-10 md:pb-16">
     <article class="section-shell px-6 py-8 md:px-10 md:py-12">
-      <nav aria-label={ui.navLabel} class="mb-8 flex flex-wrap gap-2 text-sm">
-        {pages.map((item) => (
-          <a
-            class="rounded-full border border-[var(--color-border)] px-3 py-2 font-semibold text-[var(--color-text-muted)] transition hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]"
-            href={getLocalizedPath(getPublicPagePath(locale, item.id), locale)}
-            aria-current={item.id === page.id ? 'page' : undefined}
-          >
-            {item.label}
-          </a>
-        ))}
+      <nav aria-label={ui.navLabel} class="public-section-nav -mx-1 mb-8 overflow-x-auto px-1 pb-1 text-sm" data-public-section-nav>
+        <ol class="flex w-max min-w-full gap-2">
+          {pages.map((item) => (
+            <li>
+              <a
+                class="inline-flex min-h-11 items-center rounded-full border border-[var(--color-border)] px-3 py-2 font-semibold text-[var(--color-text-muted)] transition hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]"
+                href={getLocalizedPath(getPublicPagePath(locale, item.id), locale)}
+                aria-current={item.id === page.id ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ol>
       </nav>
 
       <header class="max-w-3xl">
@@ -73,4 +77,18 @@ const ui = getPublicPageUi(locale);
       </footer>
     </article>
   </Container>
+
+  <script>
+    requestAnimationFrame(() => {
+      const navigation = document.querySelector<HTMLElement>('[data-public-section-nav]');
+      const currentItem = navigation?.querySelector<HTMLElement>('[aria-current="page"]');
+
+      if (!navigation || !currentItem) return;
+
+      navigation.scrollLeft = Math.max(
+        0,
+        currentItem.offsetLeft - (navigation.clientWidth - currentItem.clientWidth) / 2,
+      );
+    });
+  </script>
 </BaseLayout>

@@ -12,7 +12,15 @@ import { observeSession } from '../../lib/firebase/session';
 import { getTripOnce } from '../../lib/firebase/trip-reads';
 import { initPlanLinksFields, setPlanLinkRows } from './plan-links-fields';
 import { initLocationPickers } from './plan-location-picker';
-import { ensureFirebaseReady, getPageTranslator, syncPlanShell, syncTripNavigation, syncTripShell } from './shared';
+import {
+  ensureFirebaseReady,
+  getPageTranslator,
+  redirectHome,
+  setAppBackLink,
+  syncPlanShell,
+  syncTripNavigation,
+  syncTripShell,
+} from './shared';
 
 export function mountPlanEditPage({ locale }: { locale: Locale }) {
   const params = new URL(window.location.href).searchParams;
@@ -21,7 +29,6 @@ export function mountPlanEditPage({ locale }: { locale: Locale }) {
   const form = document.querySelector<HTMLFormElement>('#plan-form');
   const message = document.querySelector<HTMLElement>('#plan-form-message');
   const context = document.querySelector<HTMLElement>('[data-plan-context]');
-  const backLink = document.querySelector<HTMLAnchorElement>('#plan-edit-back-link');
   const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]') ?? null;
   const t = getPageTranslator(locale);
   let currentTrip: TripRecord | null = null;
@@ -31,7 +38,10 @@ export function mountPlanEditPage({ locale }: { locale: Locale }) {
   if (!tripId || !planId || !form) return;
   if (!ensureFirebaseReady(locale)) return;
   syncTripNavigation(locale, tripId);
-  if (backLink) backLink.href = getAppUrl(locale, 'plan', { trip: tripId, plan: planId });
+  setAppBackLink(
+    getAppUrl(locale, 'plan', { trip: tripId, plan: planId }),
+    t('planEdit.backToPlan'),
+  );
   initLocationPickers();
   initPlanLinksFields(form);
 
@@ -70,7 +80,7 @@ export function mountPlanEditPage({ locale }: { locale: Locale }) {
     currentPlan = null;
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

@@ -28,13 +28,13 @@ describe('global checklists view', () => {
 
   it('registers dashboard navigation and app route without hardcoded absolute links', () => {
     const routes = readText('src/lib/app/routes.ts');
-    const nav = readText('src/components/app/DashboardSectionNav.astro');
+    const nav = readText('src/data/app-navigation.ts');
     const dashboard = readText('src/components/pages/DashboardPage.astro');
 
     assert.match(routes, /'checklists'/);
     assert.match(routes, /checklists:\s*'app\/checklists'/);
     assert.match(nav, /appNav\.checklists/);
-    assert.match(nav, /getLocalizedPath\('\/app\/checklists\/'/);
+    assert.match(nav, /path: '\/app\/checklists\/'/);
     assert.match(dashboard, /data-dashboard-checklist-count/);
   });
 

@@ -41,6 +41,7 @@ import {
   ensureFirebaseReady,
   getCategoryLabel,
   getPageTranslator,
+  redirectHome,
   redirectTo,
   syncTripNavigation,
   syncPlanShell,
@@ -554,7 +555,7 @@ export function mountPlanPage({ locale }: { locale: Locale }) {
     resetState();
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

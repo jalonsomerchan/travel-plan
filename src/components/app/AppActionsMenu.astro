@@ -1,9 +1,13 @@
 ---
 interface ActionItem {
-  href: string;
+  dataKey?: string;
+  dividerBefore?: boolean;
+  href?: string;
   hidden?: boolean;
   id?: string;
+  kind?: 'button' | 'link';
   label: string;
+  tripQueryParam?: 'parent' | 'trip';
 }
 
 interface Props {
@@ -20,8 +24,28 @@ const { ariaLabel, label, items } = Astro.props;
     {label}
   </summary>
   <div class="app-actions-menu-panel">
-    {items.map((item) => (
-      <a class="app-actions-menu-link" hidden={item.hidden} href={item.href} id={item.id}>
+    {items.map((item) => item.kind === 'button' ? (
+      <button
+        class="app-actions-menu-button app-actions-menu-link"
+        data-app-nav-key={item.dataKey}
+        data-divider-before={item.dividerBefore ? 'true' : undefined}
+        data-trip-query-param={item.tripQueryParam}
+        hidden={item.hidden}
+        id={item.id}
+        type="button"
+      >
+        {item.label}
+      </button>
+    ) : (
+      <a
+        class="app-actions-menu-link"
+        data-app-nav-key={item.dataKey}
+        data-divider-before={item.dividerBefore ? 'true' : undefined}
+        data-trip-query-param={item.tripQueryParam}
+        hidden={item.hidden}
+        href={item.href}
+        id={item.id}
+      >
         {item.label}
       </a>
     ))}
@@ -84,7 +108,14 @@ const { ariaLabel, label, items } = Astro.props;
         return;
       }
 
-      getMenus().forEach(closeMenu);
+      getMenus().forEach((menu) => {
+        if (!(menu instanceof HTMLDetailsElement) || !menu.open) {
+          return;
+        }
+
+        closeMenu(menu);
+        menu.querySelector('.app-actions-menu-trigger')?.focus();
+      });
     });
   }
 </script>

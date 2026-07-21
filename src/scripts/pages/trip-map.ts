@@ -40,6 +40,7 @@ import {
   getCategoryLabel,
   getPageTranslator,
   getPlanStatusLabel,
+  redirectHome,
   syncTripNavigation,
   syncTripShell,
 } from './shared';
@@ -173,7 +174,6 @@ export function mountTripMapPage({ locale }: { locale: Locale }) {
   const t = getPageTranslator(locale);
   const tripId = new URL(window.location.href).searchParams.get('trip') ?? '';
   const tripName = document.querySelector<HTMLElement>('[data-map-trip-name]');
-  const backTripLink = document.querySelector<HTMLAnchorElement>('#map-back-trip-link');
   const calendarLink = document.querySelector<HTMLAnchorElement>('#map-calendar-link');
   const mapCanvas = document.querySelector<HTMLElement>('[data-trip-map-canvas]');
   const subscriptions = createSubscriptionScope();
@@ -195,10 +195,6 @@ export function mountTripMapPage({ locale }: { locale: Locale }) {
 
   initListViewMode(locale);
   syncTripNavigation(locale, tripId);
-
-  if (backTripLink) {
-    backTripLink.href = getAppUrl(locale, 'trip', { trip: tripId });
-  }
 
   if (calendarLink) {
     calendarLink.href = getAppUrl(locale, 'calendar', { trip: tripId });
@@ -301,7 +297,7 @@ export function mountTripMapPage({ locale }: { locale: Locale }) {
     resetState();
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

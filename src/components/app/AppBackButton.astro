@@ -2,7 +2,16 @@
 interface Props {
   fallbackHref: string;
   label: string;
+  class?: string;
+  [key: string]: unknown;
 }
 
-const { fallbackHref: _fallbackHref, label: _label, ..._attrs } = Astro.props;
+const { fallbackHref, label, class: className = '', ...attrs } = Astro.props;
 ---
+
+<a {...attrs} class:list={['app-back-button', className]} href={fallbackHref}>
+  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+    <path d="m12.5 4.5-5.5 5.5 5.5 5.5"></path>
+  </svg>
+  <span data-app-back-label>{label}</span>
+</a>

@@ -3,6 +3,9 @@ import Container from '../Container.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import LoadingState from './LoadingState.astro';
 import TripContextHeader from './TripContextHeader.astro';
+import TripSectionNav from './TripSectionNav.astro';
+import { getLocaleFromUrl, getLocalizedPath, useTranslations } from '../../i18n/ui';
+import { stripBasePath } from '../../utils/paths';
 
 interface Props {
   eyebrow?: string;
@@ -17,22 +20,28 @@ interface Props {
 }
 
 const {
+  eyebrow,
   title,
   description,
   breadcrumbs = [],
   loading = false,
-  loadingLabel = 'Loading',
+  loadingLabel,
   compactTop = false,
   tripContext = false,
   tripContextName = '',
 } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url.pathname);
+const t = useTranslations(locale);
+const resolvedLoadingLabel = loadingLabel ?? t('common.loading');
+const dashboardUrl = getLocalizedPath('/app/', locale);
 const containerClass = 'page-shell-container pb-8 md:pb-12';
 const shellClasses = [
   'section-shell px-6 md:px-10',
   compactTop ? 'app-shell--compact-top py-5 md:py-6' : 'py-7 md:py-8',
 ];
-const shouldStartAtDashboard =
-  breadcrumbs.length > 1 && Boolean(breadcrumbs[1]?.href?.endsWith('/app/'));
+const normalizePath = (path = '') => stripBasePath(path).replace(/\/$/, '') || '/';
+const shouldStartAtDashboard = breadcrumbs.length > 1
+  && normalizePath(breadcrumbs[1]?.href) === normalizePath(dashboardUrl);
 const visibleBreadcrumbs = shouldStartAtDashboard ? breadcrumbs.slice(1) : breadcrumbs;
 ---
 
@@ -41,8 +50,8 @@ const visibleBreadcrumbs = shouldStartAtDashboard ? breadcrumbs.slice(1) : bread
     <slot name="topbar" />
   </div>
   <section class:list={shellClasses}>
-    {visibleBreadcrumbs.length > 0 && <Breadcrumbs items={visibleBreadcrumbs} />}
-    {loading && <LoadingState class="app-loading-screen" label={loadingLabel} data-app-loading />}
+    {visibleBreadcrumbs.length > 0 && <Breadcrumbs ariaLabel={t('nav.breadcrumbs')} items={visibleBreadcrumbs} />}
+    {loading && <LoadingState class="app-loading-screen" label={resolvedLoadingLabel} data-app-loading />}
     <div data-app-content={loading ? 'loading' : undefined} hidden={loading}>
       <div class="app-shell-layout">
         <div class="app-shell-copy">
@@ -51,6 +60,7 @@ const visibleBreadcrumbs = shouldStartAtDashboard ? breadcrumbs.slice(1) : bread
               <slot name="trip-context-action" />
             </TripContextHeader>
           )}
+          {eyebrow && <p class="app-shell-eyebrow eyebrow">{eyebrow}</p>}
           <h1 class="app-shell-title" data-app-title>{title}</h1>
           {description && (
             <p class="app-shell-description prose-copy" data-app-description>
@@ -65,8 +75,31 @@ const visibleBreadcrumbs = shouldStartAtDashboard ? breadcrumbs.slice(1) : bread
           </div>
         )}
       </div>
+      {tripContext && <TripSectionNav locale={locale} />}
       <slot name="nav" />
       <slot name="body" />
     </div>
   </section>
 </Container>
+
+{tripContext && (
+  <script is:inline>
+    (() => {
+      const tripId = new URL(window.location.href).searchParams.get('trip');
+
+      if (!tripId) return;
+
+      document.querySelectorAll('[data-trip-query-param]').forEach((target) => {
+        if (!(target instanceof HTMLAnchorElement)) return;
+
+        const queryParam = target.dataset.tripQueryParam;
+
+        if (!queryParam) return;
+
+        const url = new URL(target.href, window.location.origin);
+        url.searchParams.set(queryParam, tripId);
+        target.href = `${url.pathname}${url.search}${url.hash}`;
+      });
+    })();
+  </script>
+)}

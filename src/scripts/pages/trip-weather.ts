@@ -16,7 +16,7 @@ import {
 import { observeSession } from '../../lib/firebase/session';
 import { createSubscriptionScope } from '../../lib/firebase/subscription-scope';
 import { subscribeTrip } from '../../lib/firebase/trips';
-import { ensureFirebaseReady, getPageTranslator, syncTripNavigation, syncWeatherShell } from './shared';
+import { ensureFirebaseReady, getPageTranslator, redirectHome, syncTripNavigation, syncWeatherShell } from './shared';
 
 interface WeatherDayViewModel {
   date: string;
@@ -456,7 +456,7 @@ export function mountTripWeatherPage({ locale }: { locale: Locale }) {
     subscriptions.clear();
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

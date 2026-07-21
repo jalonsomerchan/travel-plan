@@ -17,16 +17,13 @@ const allowedOptions: Record<OptionName, readonly string[]> = {
   planAiTourFocus: ['history', 'practical', 'mixed'],
 };
 
-function getGenerateGuideLabel(locale: Locale) {
-  return locale === 'es' ? 'Generar guía' : 'Generate guide';
-}
-
 export function renderPlanAiTourGenerateMenuAction(locale: Locale, plan: PlanRecord) {
   if (plan.aiGuide?.trim()) return '';
+  const t = getPageTranslator(locale);
 
   return `
     <button class="app-actions-menu-link app-actions-menu-button" data-plan-ai-tour-generate-action="${escapeHtml(plan.id)}" type="button">
-      ${escapeHtml(getGenerateGuideLabel(locale))}
+      ${escapeHtml(t('plan.aiTour.generateAction'))}
     </button>`;
 }
 
@@ -74,7 +71,7 @@ function getPrompt(locale: Locale, trip: TripRecord, plan: PlanRecord, modal: HT
 
 function buildModalHtml(locale: Locale) {
   const t = getPageTranslator(locale);
-  const generateGuideLabel = getGenerateGuideLabel(locale);
+  const generateGuideLabel = t('plan.aiTour.generateAction');
 
   return `
     <div class="max-h-[min(88vh,56rem)] overflow-y-auto p-4 md:p-6">

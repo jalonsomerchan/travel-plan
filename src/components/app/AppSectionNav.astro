@@ -7,6 +7,8 @@ interface NavItem {
   hidden?: boolean;
   id?: string;
   label: string;
+  current?: boolean;
+  tripQueryParam?: 'trip';
 }
 
 interface Props {
@@ -19,20 +21,51 @@ const { ariaLabel, class: className = '', items } = Astro.props;
 const currentPath = stripBasePath(Astro.url.pathname).replace(/\/$/, '');
 ---
 
-<nav aria-label={ariaLabel} class:list={['app-section-nav', className]}>
-  <ol>
+<nav aria-label={ariaLabel} class:list={['app-section-nav', className]} data-app-section-nav>
+  <ul>
     {items.map((item) => (
-      <li>
+      <li hidden={item.hidden}>
         <a
-          hidden={item.hidden}
           href={item.href}
           id={item.id}
           data-app-nav-key={item.dataKey}
-          aria-current={currentPath === stripBasePath(item.href).replace(/\/$/, '') ? 'page' : undefined}
+          data-trip-query-param={item.tripQueryParam}
+          aria-current={(item.current ?? currentPath === stripBasePath(item.href).replace(/\/$/, '')) ? 'page' : undefined}
         >
           {item.label}
         </a>
       </li>
     ))}
-  </ol>
+  </ul>
 </nav>
+
+<script>
+  const centerActiveItem = (navigation: HTMLElement) => {
+    const activeItem = navigation.querySelector<HTMLElement>('[aria-current="page"]');
+
+    if (!activeItem) return;
+
+    navigation.scrollLeft = Math.max(
+      0,
+      activeItem.offsetLeft - (navigation.clientWidth - activeItem.clientWidth) / 2,
+    );
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-app-section-nav]').forEach((navigation) => {
+    const hiddenContent = navigation.closest<HTMLElement>('[data-app-content][hidden]');
+
+    if (!hiddenContent) {
+      requestAnimationFrame(() => centerActiveItem(navigation));
+      return;
+    }
+
+    const observer = new MutationObserver(() => {
+      if (hiddenContent.hidden) return;
+
+      observer.disconnect();
+      requestAnimationFrame(() => centerActiveItem(navigation));
+    });
+
+    observer.observe(hiddenContent, { attributeFilter: ['hidden'], attributes: true });
+  });
+</script>

@@ -1,15 +1,22 @@
 import type { Locale } from '../config/site';
 
 export const publicPageIds = [
-  'about',
-  'privacy',
-  'faq',
   'features',
   'how-it-works',
   'manual',
+  'faq',
+  'about',
+  'privacy',
 ] as const;
 
 export type PublicPageId = (typeof publicPageIds)[number];
+
+export const primaryPublicPageIds: readonly PublicPageId[] = [
+  'features',
+  'how-it-works',
+  'manual',
+  'faq',
+];
 
 interface PublicPageSection {
   title: string;

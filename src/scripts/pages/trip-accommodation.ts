@@ -23,6 +23,7 @@ import { addCurrentLocationControl } from '../maps/location';
 import {
   ensureFirebaseReady,
   getPageTranslator,
+  redirectHome,
   syncTripNavigation,
   syncAccommodationShell,
 } from './shared';
@@ -208,7 +209,7 @@ export function mountTripAccommodationPage({ locale }: { locale: Locale }) {
     currentTrip = null;
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

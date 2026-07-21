@@ -47,10 +47,10 @@ import {
   getPlanStatusLabel,
   getPlanStatusOptions,
   getPlanStatusTone,
+  redirectHome,
   setAppShellDescription,
   setAppShellMeta,
   setAppShellTitle,
-  setNavigationLinkHidden,
   setTripContextName,
   syncTripParentNavigation,
   syncTripNavigation,
@@ -974,7 +974,7 @@ export function mountTripPage({ locale }: { locale: Locale }) {
     resetState();
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 
@@ -985,7 +985,6 @@ export function mountTripPage({ locale }: { locale: Locale }) {
           syncTripShell(locale, trip);
           syncParentNavigation(trip);
           void syncWeatherCard();
-          setNavigationLinkHidden('trip-luggage-link', !trip.memberIds.includes(user.uid));
           if (miniTripsSection) {
             miniTripsSection.hidden = Boolean(trip.parentTripId);
           }
@@ -1014,7 +1013,6 @@ export function mountTripPage({ locale }: { locale: Locale }) {
         } else {
           currentTrip = null;
           syncParentNavigation(null);
-          setNavigationLinkHidden('trip-luggage-link', true);
           setTripContextName('');
           setAppShellTitle(t('trip.notFound'));
           setAppShellDescription('');

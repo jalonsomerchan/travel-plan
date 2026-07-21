@@ -11,7 +11,13 @@ import { observeSession } from '../../lib/firebase/session';
 import { createSubscriptionScope } from '../../lib/firebase/subscription-scope';
 import { subscribeUserTrips } from '../../lib/firebase/trips';
 import type { User } from 'firebase/auth';
-import { ensureFirebaseReady, getCategoryLabel, getPageTranslator, getWeekdayLabels } from './shared';
+import {
+  ensureFirebaseReady,
+  getCategoryLabel,
+  getPageTranslator,
+  getWeekdayLabels,
+  redirectHome,
+} from './shared';
 
 function renderTripsPermissionError(locale: Locale) {
   const t = getPageTranslator(locale);
@@ -194,7 +200,7 @@ export function mountGlobalCalendarPage({ locale }: { locale: Locale }) {
     resetState();
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

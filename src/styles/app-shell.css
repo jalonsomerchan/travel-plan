@@ -109,8 +109,8 @@ body[data-app-route='true'] main {
   }
 
   body[data-app-route='true'] .site-menu > summary {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   body[data-app-route='true'] main > div {

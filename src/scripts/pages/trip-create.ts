@@ -9,7 +9,7 @@ import { validateTripDateRange } from '../../lib/app/trip-date-range';
 import { getTripOnce } from '../../lib/firebase/trip-reads';
 import { observeSession } from '../../lib/firebase/session';
 import { createTrip } from '../../lib/firebase/trips';
-import { ensureFirebaseReady, getPageTranslator, syncTripParentNavigation } from './shared';
+import { ensureFirebaseReady, getPageTranslator, redirectHome, syncTripParentNavigation } from './shared';
 import { initLocationPickers } from './plan-location-picker';
 
 export function mountTripCreatePage({ locale }: { locale: Locale }) {
@@ -22,7 +22,7 @@ export function mountTripCreatePage({ locale }: { locale: Locale }) {
   if (!ensureFirebaseReady(locale)) return;
   observeSession((user) => {
     currentUser = user;
-    if (!user) window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+    if (!user) redirectHome(locale);
   });
   initLocationPickers();
   if (parentTripId) {

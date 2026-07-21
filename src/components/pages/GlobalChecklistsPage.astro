@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppBackButton from '../app/AppBackButton.astro';
 import AppShell from '../app/AppShell.astro';
-import DashboardSectionNav from '../app/DashboardSectionNav.astro';
 import LoadingState from '../app/LoadingState.astro';
 import { type Locale } from '../../config/site';
 import { getLocalizedPath, useTranslations } from '../../i18n/ui';
@@ -29,8 +28,7 @@ const dashboardUrl = getLocalizedPath('/app/', locale);
     loading
     loadingLabel={t('common.loading')}
   >
-    <AppBackButton slot="topbar" fallbackHref={dashboardUrl} label={t('common.goBack')} />
-    <DashboardSectionNav slot="nav" locale={locale} />
+    <AppBackButton slot="topbar" fallbackHref={dashboardUrl} label={t('nav.dashboard')} />
     <div slot="body" class="mt-8 border-t border-[var(--color-border)] pt-6">
       <div class="flex flex-wrap gap-3 text-sm font-semibold text-[var(--color-text-muted)]">
         <span class="status-pill" data-tone="primary" data-global-checklists-trip-count>0</span>

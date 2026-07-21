@@ -12,8 +12,8 @@ interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 const dashboardUrl = getLocalizedPath('/app/', locale);
-const generateGuideLabel = locale === 'es' ? 'Generar guía' : 'Generate guide';
-const viewListenGuideLabel = locale === 'es' ? 'Ver / escuchar guía' : 'View / listen to guide';
+const generateGuideLabel = t('plan.aiTour.generateAction');
+const viewListenGuideLabel = t('plan.aiTour.viewListenAction');
 ---
 
 <BaseLayout title={t('plan.metaTitle')} description={t('plan.metaDescription')} locale={locale}>

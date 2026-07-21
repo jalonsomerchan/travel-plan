@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppActionsMenu from '../app/AppActionsMenu.astro';
 import AppShell from '../app/AppShell.astro';
-import DashboardSectionNav from '../app/DashboardSectionNav.astro';
 import LoadingState from '../app/LoadingState.astro';
 import { type Locale } from '../../config/site';
 import { getLocalizedPath, useTranslations } from '../../i18n/ui';
@@ -13,8 +12,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
-const dashboardUrl = getLocalizedPath('/app/', locale);
 const checklistsUrl = getLocalizedPath('/app/checklists/', locale);
+const invitesUrl = getLocalizedPath('/app/trip-invites/', locale);
 const tripCreateUrl = getLocalizedPath('/app/trip-create/', locale);
 const dashboardTitle = t('dashboard.title');
 ---
@@ -28,11 +27,12 @@ const dashboardTitle = t('dashboard.title');
     breadcrumbs={[{ label: t('nav.home'), href: getLocalizedPath('/', locale) }, { label: t('dashboard.breadcrumb') }]}
   >
     <AppActionsMenu
-      ariaLabel={t('dashboard.breadcrumb')}
-      label="..."
+      ariaLabel={t('dashboard.actionsMenu')}
+      label={t('common.more')}
       items={[
         { href: tripCreateUrl, id: 'dashboard-create-trip-link', label: t('dashboard.goCreateTrip') },
-        { href: dashboardUrl, id: 'sign-out-button', label: t('auth.signOut') },
+        { dataKey: 'invites', href: invitesUrl, label: t('dashboard.goInvites') },
+        { dividerBefore: true, id: 'sign-out-button', kind: 'button', label: t('auth.signOut') },
       ]}
     />
     <p
@@ -44,7 +44,6 @@ const dashboardTitle = t('dashboard.title');
       role="status"
       aria-live="polite"
     ></p>
-    <DashboardSectionNav slot="nav" locale={locale} />
     <p
       slot="nav"
       class="mt-4 flex min-w-0 items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-4 py-3 text-sm font-semibold leading-snug text-[var(--color-primary)]"

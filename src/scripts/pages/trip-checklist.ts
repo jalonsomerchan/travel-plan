@@ -15,6 +15,7 @@ import { subscribeChildTrips, subscribeTrip } from '../../lib/firebase/trips';
 import {
   ensureFirebaseReady,
   getPageTranslator,
+  redirectHome,
   revealAppShell,
   setAppShellDescription,
   setAppShellMeta,
@@ -37,7 +38,6 @@ export function mountTripChecklistPage({ locale }: { locale: Locale }) {
   const form = document.querySelector<HTMLFormElement>('#trip-checklist-form');
   const message = document.querySelector<HTMLElement>('#trip-checklist-message');
   const list = document.querySelector<HTMLElement>('[data-checklist-list]');
-  const backLink = document.querySelector<HTMLAnchorElement>('#trip-checklist-back-link');
   const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]') ?? null;
   const t = getPageTranslator(locale);
   const addLabel = t('tripChecklist.form.addShort');
@@ -61,10 +61,6 @@ export function mountTripChecklistPage({ locale }: { locale: Locale }) {
 
   initListViewMode(locale);
   syncTripNavigation(locale, tripId);
-
-  if (backLink) {
-    backLink.href = getAppUrl(locale, 'trip', { trip: tripId });
-  }
 
   const getChecklistGroups = (): ChecklistGroup[] => [
     {
@@ -164,7 +160,7 @@ export function mountTripChecklistPage({ locale }: { locale: Locale }) {
     miniTripChecklistItems.clear();
 
     if (!user) {
-      window.location.href = locale === 'es' ? '/' : `/${locale}/`;
+      redirectHome(locale);
       return;
     }
 

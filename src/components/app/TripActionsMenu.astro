@@ -1,6 +1,6 @@
 ---
 import type { Locale } from '../../config/site';
-import { useTranslations } from '../../i18n/ui';
+import { getLocalizedPath, useTranslations } from '../../i18n/ui';
 import AppActionsMenu from './AppActionsMenu.astro';
 
 interface Props {
@@ -14,17 +14,14 @@ const t = useTranslations(locale);
 
 <AppActionsMenu
   ariaLabel={t('trip.actionsMenu')}
-  label="..."
+  label={t('common.more')}
   items={[
-    { href: fallbackHref, id: 'trip-create-plan-link', label: t('trip.goCreatePlan') },
-    { href: fallbackHref, id: 'trip-create-mini-trip-menu-link', label: t('trip.miniTrips.createAction') },
-    { href: fallbackHref, id: 'trip-ai-link', label: t('trip.goAiSuggestions') },
-    { href: fallbackHref, id: 'trip-ai-prompt-link', label: t('trip.goAiPrompt') },
-    { href: fallbackHref, id: 'trip-weather-action-link', label: t('weather.navLabel') },
-    { href: fallbackHref, id: 'trip-accommodation-link', label: t('trip.goAccommodation') },
-    { href: fallbackHref, id: 'trip-pois-action-link', label: t('trip.goNearbyPlaces') },
-    { href: fallbackHref, id: 'trip-accommodation-maps-link', label: t('trip.openAccommodationMap') },
-    { href: fallbackHref, id: 'trip-members-link', label: t('trip.goMembers') },
-    { href: fallbackHref, id: 'trip-edit-link', label: t('trip.goEdit') },
+    { href: getLocalizedPath('/app/plan-create/', locale), id: 'trip-create-plan-link', label: t('trip.goCreatePlan'), tripQueryParam: 'trip' },
+    { href: getLocalizedPath('/app/trip-create/', locale), id: 'trip-create-mini-trip-menu-link', label: t('trip.miniTrips.createAction'), tripQueryParam: 'parent' },
+    { dividerBefore: true, href: getLocalizedPath('/app/trip-plan-suggestions/', locale), id: 'trip-ai-link', label: t('trip.goAiSuggestions'), tripQueryParam: 'trip' },
+    { href: getLocalizedPath('/app/trip-ai-prompt/', locale), id: 'trip-ai-prompt-link', label: t('trip.goAiPrompt'), tripQueryParam: 'trip' },
+    { dividerBefore: true, href: getLocalizedPath('/app/trip-members/', locale), id: 'trip-members-link', label: t('trip.goMembers'), tripQueryParam: 'trip' },
+    { href: getLocalizedPath('/app/trip-edit/', locale), id: 'trip-edit-link', label: t('trip.goEdit'), tripQueryParam: 'trip' },
+    { dividerBefore: true, href: fallbackHref, hidden: true, id: 'trip-accommodation-maps-link', label: t('trip.openAccommodationMap') },
   ]}
 />
