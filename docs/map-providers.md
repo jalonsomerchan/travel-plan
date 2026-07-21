@@ -1,6 +1,6 @@
 # Proveedores de mapas y puntos de interés
 
-La configuración central de capas vive en `src/config/map-layers.ts`. Los controles reutilizables de Leaflet están en `src/scripts/maps/` y se usan tanto en el mapa del viaje como en el mapa del plan.
+La configuración central de capas vive en `src/config/map-layers.ts`. Los controles reutilizables de Leaflet están en `src/scripts/maps/` y se usan en los mapas del viaje, del plan y del alojamiento.
 
 ## Capas base
 

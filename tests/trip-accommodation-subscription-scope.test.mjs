@@ -39,4 +39,16 @@ describe('trip accommodation Firebase reads', () => {
     assert.match(page, /trip\.accommodation\.accessDetails/);
     tripReaders.forEach((reader) => assert.match(reader, /accessDetails/));
   });
+
+  it('keeps the accommodation map larger, accessible and location aware', () => {
+    const page = readText('src/scripts/pages/trip-accommodation.ts');
+    const styles = readText('src/styles/global.css');
+
+    assert.match(page, /accommodation-map-canvas/);
+    assert.match(page, /accommodation\.mapLabel/);
+    assert.match(page, /addCurrentLocationControl\(map, t/);
+    assert.match(page, /zoomInTitle: t\('map\.zoom\.in'\)/);
+    assert.match(styles, /\.accommodation-map-canvas\s*\{\s*min-height: clamp\(20rem, 48vh, 30rem\)/);
+    assert.match(styles, /\.accommodation-map-canvas \.leaflet-control-zoom a/);
+  });
 });

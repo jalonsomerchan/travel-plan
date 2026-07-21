@@ -1138,6 +1138,10 @@ dialog::backdrop {
   min-height: clamp(28rem, 58vh, 42rem);
 }
 
+.accommodation-map-canvas {
+  min-height: clamp(20rem, 48vh, 30rem);
+}
+
 [data-location-picker] {
   isolation: isolate;
 }
@@ -1182,6 +1186,45 @@ dialog::backdrop {
 
 .leaflet-control-zoom a:first-child {
   border-bottom: 1px solid var(--color-border) !important;
+}
+
+.accommodation-map-canvas .leaflet-control-zoom {
+  border-radius: 0.9rem !important;
+  box-shadow: var(--shadow-xs) !important;
+}
+
+.accommodation-map-canvas .leaflet-control-zoom a {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  line-height: 2.5rem !important;
+  font-size: 1.35rem !important;
+  font-weight: 650;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.accommodation-map-canvas .leaflet-control-zoom a:focus-visible {
+  z-index: 2;
+  outline: 3px solid color-mix(in srgb, var(--color-primary), transparent 52%);
+  outline-offset: -3px;
+}
+
+.accommodation-map-canvas .leaflet-control-zoom a:active {
+  transform: scale(0.94);
+}
+
+.accommodation-map-canvas .map-location-control .map-icon-button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.9rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.accommodation-map-canvas .map-location-control .map-icon-button svg {
+  width: 1.15rem;
+  height: 1.15rem;
 }
 
 .leaflet-popup-content-wrapper,

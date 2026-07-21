@@ -5,6 +5,8 @@
   "map.layers.light": "Positron",
   "map.layers.dark": "Dark Matter",
   "map.layers.satellite": "Satellite",
+  "map.zoom.in": "Zoom in",
+  "map.zoom.out": "Zoom out",
   "map.location.button": "My location",
   "map.location.loading": "Finding your location...",
   "map.location.marker": "Your current location",

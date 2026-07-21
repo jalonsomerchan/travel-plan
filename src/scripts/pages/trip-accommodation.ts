@@ -18,6 +18,7 @@ import { getAppUrl } from '../../lib/app/routes';
 import { observeSession } from '../../lib/firebase/session';
 import { getTripOnce } from '../../lib/firebase/trip-reads';
 import { updateTrip } from '../../lib/firebase/trips';
+import { addCurrentLocationControl } from '../maps/location';
 import {
   ensureFirebaseReady,
   getPageTranslator,
@@ -81,7 +82,12 @@ function renderAccommodationView(locale: Locale, trip: TripRecord) {
           hasAccommodationLocation(trip.accommodation)
             ? `
               <div class="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)]">
-                <div class="h-64 w-full" data-accommodation-map></div>
+                <div
+                  aria-label="${escapeHtml(t('accommodation.mapLabel'))}"
+                  class="accommodation-map-canvas w-full"
+                  data-accommodation-map
+                  role="region"
+                ></div>
               </div>
               <div class="flex flex-wrap gap-3">
                 <a class="app-card-link" data-variant="secondary" href="${escapeHtml(getGoogleMapsPlaceUrlFromCoordinates(trip.accommodation.locationLat, trip.accommodation.locationLng))}" rel="noreferrer" target="_blank">${escapeHtml(t('accommodation.openGoogleMaps'))}</a>
@@ -98,12 +104,21 @@ function renderAccommodationView(locale: Locale, trip: TripRecord) {
 
   if (mapTarget && hasAccommodationLocation(trip.accommodation)) {
     const map = L.map(mapTarget, {
-      zoomControl: true,
+      zoomControl: false,
       scrollWheelZoom: false,
     }).setView([trip.accommodation.locationLat, trip.accommodation.locationLng], 15);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.control.zoom({
+      position: 'topleft',
+      zoomInTitle: t('map.zoom.in'),
+      zoomOutTitle: t('map.zoom.out'),
+    }).addTo(map);
+
+    addCurrentLocationControl(map, t, { centerOnLocation: true });
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
     }).addTo(map);
 
     L.circleMarker([trip.accommodation.locationLat, trip.accommodation.locationLng], {

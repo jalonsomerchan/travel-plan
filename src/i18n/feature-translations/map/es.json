@@ -5,6 +5,8 @@
   "map.layers.light": "Positron",
   "map.layers.dark": "Dark Matter",
   "map.layers.satellite": "Satélite",
+  "map.zoom.in": "Acercar mapa",
+  "map.zoom.out": "Alejar mapa",
   "map.location.button": "Mi ubicación",
   "map.location.loading": "Buscando tu ubicación...",
   "map.location.marker": "Tu ubicación actual",
