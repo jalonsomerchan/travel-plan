@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppShell from '../app/AppShell.astro';
 import TripActionsMenu from '../app/TripActionsMenu.astro';
 import TripAiPromptBody from '../app/TripAiPromptBody.astro';
-import TripNavigationTopbar from '../app/TripNavigationTopbar.astro';
 import { type Locale } from '../../config/site';
 import { getLocalizedPath, useTranslations } from '../../i18n/ui';
 
@@ -19,7 +18,6 @@ const dashboardUrl = getLocalizedPath('/app/', locale);
 <BaseLayout title={t('tripAiPrompt.metaTitle')} description={t('tripAiPrompt.metaDescription')} locale={locale}>
   <AppShell
     tripContext
-    eyebrow={t('tripAiPrompt.eyebrow')}
     title={t('tripAiPrompt.title')}
     description={t('tripAiPrompt.description')}
     loading
@@ -31,7 +29,6 @@ const dashboardUrl = getLocalizedPath('/app/', locale);
       { label: t('tripAiPrompt.breadcrumb') },
     ]}
   >
-    <TripNavigationTopbar slot="topbar" locale={locale} fallbackHref={dashboardUrl} />
     <TripActionsMenu slot="trip-context-action" locale={locale} fallbackHref={dashboardUrl} />
 
     <TripAiPromptBody slot="body" locale={locale} />

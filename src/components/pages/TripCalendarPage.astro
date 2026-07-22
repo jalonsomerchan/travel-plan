@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppShell from '../app/AppShell.astro';
 import LoadingState from '../app/LoadingState.astro';
 import TripActionsMenu from '../app/TripActionsMenu.astro';
-import TripNavigationTopbar from '../app/TripNavigationTopbar.astro';
 import { type Locale } from '../../config/site';
 import { getLocalizedPath, useTranslations } from '../../i18n/ui';
 
@@ -19,7 +18,6 @@ const dashboardUrl = getLocalizedPath('/app/', locale);
 <BaseLayout title={t('calendar.tripMetaTitle')} description={t('calendar.tripMetaDescription')} locale={locale}>
   <AppShell
     tripContext
-    eyebrow={t('calendar.tripEyebrow')}
     title={t('calendar.tripTitle')}
     description={t('calendar.tripDescription')}
     loading
@@ -31,7 +29,6 @@ const dashboardUrl = getLocalizedPath('/app/', locale);
       { label: t('calendar.breadcrumb') },
     ]}
   >
-    <TripNavigationTopbar slot="topbar" locale={locale} fallbackHref={dashboardUrl} />
     <TripActionsMenu slot="trip-context-action" locale={locale} fallbackHref={dashboardUrl} />
     <div slot="body" class="pt-6">
       <div class="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">

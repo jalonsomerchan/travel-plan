@@ -1,5 +1,6 @@
 import { doc, getDoc } from 'firebase/firestore';
 import type { TripAccommodationRecord, TripChildSummaryRecord, TripRecord } from '../app/models';
+import { getTripFreetourIds } from '../app/trip-freetours';
 import { getFirebaseDb } from './config';
 import { clearCachedTrip, getCachedTrip, setCachedTrip } from './shared-data-cache';
 
@@ -71,6 +72,7 @@ function mapTripRecord(snapshot: { id: string; data: () => Record<string, unknow
     startDate: String(data.startDate ?? ''),
     endDate: String(data.endDate ?? ''),
     status: (data.status as TripRecord['status']) ?? 'idea',
+    freetourIds: getTripFreetourIds(data),
     accommodation: mapTripAccommodationRecord(data.accommodation),
     parentTripId: data.parentTripId ? String(data.parentTripId) : undefined,
     childTrips: mapTripChildSummaries(data.childTrips),

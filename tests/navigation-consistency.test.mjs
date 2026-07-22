@@ -53,6 +53,7 @@ describe('shared navigation architecture', () => {
       'trip-calendar-link',
       'trip-map-link',
       'trip-pois-link',
+      'trip-freetour-link',
       'trip-weather-link',
       'trip-accommodation-link',
       'trip-checklist-link',

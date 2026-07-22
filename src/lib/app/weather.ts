@@ -1,4 +1,5 @@
 import type { TripRecord } from './models';
+import { getLocationCoordinates } from './coordinates';
 import { readWeatherCache, writeWeatherCache } from './weather-cache';
 
 const forecastEndpoint = 'https://api.open-meteo.com/v1/forecast';
@@ -257,9 +258,17 @@ function normalizeWeatherPayload(payload: Record<string, unknown>) {
   } satisfies WeatherDataset;
 }
 
-export function getTripWeatherRequirement(trip: Pick<TripRecord, 'startDate' | 'endDate' | 'locationLat' | 'locationLng'>) {
+type TripWeatherLocation = Pick<TripRecord, 'locationLat' | 'locationLng' | 'accommodation'>;
+
+export function getTripWeatherCoordinates(trip: TripWeatherLocation) {
+  return getLocationCoordinates(trip.accommodation) ?? getLocationCoordinates(trip);
+}
+
+export function getTripWeatherRequirement(
+  trip: Pick<TripRecord, 'startDate' | 'endDate' | 'locationLat' | 'locationLng' | 'accommodation'>,
+) {
   const missingDates = !isValidDate(trip.startDate) || !isValidDate(trip.endDate);
-  const missingLocation = typeof trip.locationLat !== 'number' || typeof trip.locationLng !== 'number';
+  const missingLocation = !getTripWeatherCoordinates(trip);
 
   return {
     ready: !missingDates && !missingLocation,

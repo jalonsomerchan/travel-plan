@@ -16,6 +16,7 @@ import { getAppUrl } from '../../lib/app/routes';
 import {
   fetchMergedWeatherDataset,
   getTripWeatherCardDates,
+  getTripWeatherCoordinates,
   getTripWeatherRequirement,
   getWeatherIconSvg,
   getWeatherLabelKeyForCode,
@@ -741,8 +742,9 @@ export function mountTripPage({ locale }: { locale: Locale }) {
     }
 
     const weatherRequirement = getTripWeatherRequirement(trip);
+    const weatherCoordinates = getTripWeatherCoordinates(trip);
 
-    if (!weatherRequirement.ready) {
+    if (!weatherRequirement.ready || !weatherCoordinates) {
       renderMissingWeatherCard(locale, tripId, trip);
       return;
     }
@@ -780,18 +782,14 @@ export function mountTripPage({ locale }: { locale: Locale }) {
     try {
       const lastAvailableDate = cardState.dates.filter((date) => isForecastAvailable(date)).at(-1);
 
-      if (
-        !lastAvailableDate ||
-        typeof trip.locationLat !== 'number' ||
-        typeof trip.locationLng !== 'number'
-      ) {
+      if (!lastAvailableDate) {
         renderUnavailableForecastCard(locale, tripId, trip);
         return;
       }
 
       const dataset = await fetchMergedWeatherDataset(
-        trip.locationLat,
-        trip.locationLng,
+        weatherCoordinates.latitude,
+        weatherCoordinates.longitude,
         cardState.dates[0],
         lastAvailableDate
       );

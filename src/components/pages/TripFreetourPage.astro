@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppShell from '../app/AppShell.astro';
+import TripActionsMenu from '../app/TripActionsMenu.astro';
+import type { Locale } from '../../config/site';
+import { getLocalizedPath, useTranslations } from '../../i18n/ui';
+import { getFreetours } from '../../lib/app/freetours';
+import '../../styles/freetour-player.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const dashboardUrl = getLocalizedPath('/app/', locale);
+const serializedFreetours = JSON.stringify(getFreetours(locale)).replace(/</g, '\\u003c');
+---
+
+<BaseLayout
+  title={t('freetours.metaTitle')}
+  description={t('freetours.metaDescription')}
+  locale={locale}
+>
+  <AppShell
+    tripContext
+    title={t('freetours.title')}
+    description={t('freetours.description')}
+    loading
+    loadingLabel={t('common.loading')}
+    breadcrumbs={[
+      { label: t('nav.home'), href: getLocalizedPath('/', locale) },
+      { label: t('dashboard.breadcrumb'), href: dashboardUrl },
+      { label: t('trip.breadcrumb'), key: 'trip' },
+      { label: t('freetours.breadcrumb') },
+    ]}
+  >
+    <TripActionsMenu slot="trip-context-action" locale={locale} fallbackHref={dashboardUrl} />
+
+    <div slot="body" class="pt-6">
+      <section
+        class="rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] bg-[var(--color-surface-soft)] px-5 py-10 text-center"
+        data-freetour-empty
+        hidden
+      >
+        <h2 class="text-xl font-black text-[var(--color-text)]">{t('freetours.emptyTitle')}</h2>
+        <p class="mx-auto mt-2 max-w-2xl text-sm text-[var(--color-text-soft)]">{t('freetours.emptyDescription')}</p>
+        <a class="app-card-link mt-5" data-freetour-assign data-variant="primary" href={getLocalizedPath('/app/trip-edit/', locale)}>
+          {t('freetours.assignAction')}
+        </a>
+      </section>
+
+      <section
+        class="rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] bg-[var(--color-surface-soft)] px-5 py-10 text-center"
+        data-freetour-unavailable
+        hidden
+      >
+        <h2 class="text-xl font-black text-[var(--color-text)]">{t('freetours.unavailableTitle')}</h2>
+        <p class="mx-auto mt-2 max-w-2xl text-sm text-[var(--color-text-soft)]">{t('freetours.unavailableDescription')}</p>
+        <a class="app-card-link mt-5" data-freetour-assign data-variant="primary" href={getLocalizedPath('/app/trip-edit/', locale)}>
+          {t('freetours.assignAction')}
+        </a>
+      </section>
+
+      <div data-freetour-content hidden>
+        <section
+          class="mb-6 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-4"
+          data-freetour-switcher
+          hidden
+        >
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="min-w-[min(100%,18rem)] flex-1">
+              <label class="field-label" for="trip-freetour-select">{t('freetours.switcherLabel')}</label>
+              <select class="field-select" data-freetour-select id="trip-freetour-select"></select>
+            </div>
+            <span class="status-pill" data-freetour-assigned-count data-tone="neutral"></span>
+          </div>
+        </section>
+
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="min-w-0 max-w-3xl">
+            <h2 class="text-2xl font-black text-[var(--color-text)]" data-freetour-title></h2>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--color-text-soft)]" data-freetour-summary></p>
+          </div>
+          <span class="status-pill" data-freetour-count data-tone="primary"></span>
+        </div>
+
+        <section class="mt-6" aria-labelledby="freetour-map-title">
+          <h3 class="sr-only" id="freetour-map-title">{t('freetours.mapTitle')}</h3>
+          <div class="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-raised)]">
+            <div
+              class="trip-map-canvas trip-map-canvas--wide"
+              data-freetour-map
+              aria-label={t('freetours.mapLabel')}
+              tabindex="-1"
+            ></div>
+          </div>
+        </section>
+
+        <section class="mt-8 border-t border-[var(--color-border)] pt-8" aria-labelledby="freetour-route-title">
+          <h3 class="text-2xl font-black text-[var(--color-text)]" id="freetour-route-title">
+            {t('freetours.routeTitle')}
+          </h3>
+          <div class="mt-5 space-y-3" data-freetour-places></div>
+          <p class="mt-4 text-sm text-[var(--color-text-soft)]" data-freetour-status role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+  </AppShell>
+
+  <script is:inline type="application/json" data-freetours set:html={serializedFreetours}></script>
+  <script>
+    import { mountTripFreetourPage } from '../../scripts/pages/trip-freetour';
+
+    mountTripFreetourPage({ locale: document.documentElement.lang });
+  </script>
+</BaseLayout>

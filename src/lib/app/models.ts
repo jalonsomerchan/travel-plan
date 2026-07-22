@@ -48,6 +48,7 @@ export interface TripRecord {
   startDate: string;
   endDate: string;
   status: TripStatus;
+  freetourIds: string[];
   accommodation?: TripAccommodationRecord;
   parentTripId?: string;
   childTrips: TripChildSummaryRecord[];
@@ -64,6 +65,7 @@ export interface TripInput {
   startDate: string;
   endDate: string;
   status: TripStatus;
+  freetourIds: string[];
   accommodation?: TripAccommodationRecord;
   parentTripId?: string;
 }

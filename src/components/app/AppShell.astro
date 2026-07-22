@@ -8,7 +8,6 @@ import { getLocaleFromUrl, getLocalizedPath, useTranslations } from '../../i18n/
 import { stripBasePath } from '../../utils/paths';
 
 interface Props {
-  eyebrow?: string;
   title: string;
   description?: string;
   breadcrumbs?: Array<{ href?: string; label: string; key?: string }>;
@@ -20,7 +19,6 @@ interface Props {
 }
 
 const {
-  eyebrow,
   title,
   description,
   breadcrumbs = [],
@@ -43,12 +41,15 @@ const normalizePath = (path = '') => stripBasePath(path).replace(/\/$/, '') || '
 const shouldStartAtDashboard = breadcrumbs.length > 1
   && normalizePath(breadcrumbs[1]?.href) === normalizePath(dashboardUrl);
 const visibleBreadcrumbs = shouldStartAtDashboard ? breadcrumbs.slice(1) : breadcrumbs;
+const hasTopbar = Astro.slots.has('topbar');
 ---
 
 <Container class={containerClass}>
-  <div class="app-shell-topbar">
-    <slot name="topbar" />
-  </div>
+  {hasTopbar && (
+    <div class="app-shell-topbar">
+      <slot name="topbar" />
+    </div>
+  )}
   <section class:list={shellClasses}>
     {visibleBreadcrumbs.length > 0 && <Breadcrumbs ariaLabel={t('nav.breadcrumbs')} items={visibleBreadcrumbs} />}
     {loading && <LoadingState class="app-loading-screen" label={resolvedLoadingLabel} data-app-loading />}
@@ -60,7 +61,6 @@ const visibleBreadcrumbs = shouldStartAtDashboard ? breadcrumbs.slice(1) : bread
               <slot name="trip-context-action" />
             </TripContextHeader>
           )}
-          {eyebrow && <p class="app-shell-eyebrow eyebrow">{eyebrow}</p>}
           <h1 class="app-shell-title" data-app-title>{title}</h1>
           {description && (
             <p class="app-shell-description prose-copy" data-app-description>

@@ -30,6 +30,7 @@ import type {
   TripMemberRole,
   TripRecord,
 } from '../app/models';
+import { getTripFreetourIds } from '../app/trip-freetours';
 import { getFirebaseDb } from './config';
 import { clearCachedTrip, clearTripSharedCache, getCachedTrip, setCachedTrip } from './shared-data-cache';
 
@@ -88,6 +89,7 @@ function mapTripAccommodationRecord(value: unknown): TripAccommodationRecord | u
 function getTripWriteData(input: TripInput) {
   return {
     ...input,
+    freetourIds: input.freetourIds,
     accommodation: input.accommodation ?? null,
   };
 }
@@ -108,6 +110,9 @@ function getTripUpdateData(input: TripInput) {
   if (input.parentTripId === undefined) {
     data.parentTripId = deleteField();
   }
+
+  data.freetourId = deleteField();
+  data.officialAudioGuideId = deleteField();
 
   return data;
 }
@@ -182,6 +187,7 @@ function mapTripRecord(snapshot: { id: string; data: () => Record<string, unknow
     startDate: String(data.startDate ?? ''),
     endDate: String(data.endDate ?? ''),
     status: (data.status as TripRecord['status']) ?? 'idea',
+    freetourIds: getTripFreetourIds(data),
     accommodation: mapTripAccommodationRecord(data.accommodation),
     parentTripId: data.parentTripId ? String(data.parentTripId) : undefined,
     childTrips: mapTripChildSummaries(data.childTrips),

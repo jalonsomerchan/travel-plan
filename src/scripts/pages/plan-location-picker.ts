@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Locale } from '../../config/site';
+import { escapeHtml } from '../../lib/app/dom';
 import { addMapTools } from '../maps/leaflet-map-tools';
 import { getPageTranslator } from './shared';
 
@@ -8,6 +9,7 @@ interface SearchResult {
   display_name: string;
   lat: string;
   lon: string;
+  name?: string;
 }
 
 interface PickerContext {
@@ -28,6 +30,8 @@ interface PickerContext {
   searchRequestId: number;
   searchAbortController: AbortController | null;
   searchDebounceId: number | null;
+  resolveRequestId: number;
+  resolveAbortController: AbortController | null;
 }
 
 const pickerContexts = new WeakMap<HTMLElement, PickerContext>();
@@ -64,12 +68,25 @@ function abortInFlightSearch(context: PickerContext) {
   context.searchAbortController = null;
 }
 
+function abortInFlightResolve(context: PickerContext) {
+  context.resolveAbortController?.abort();
+  context.resolveAbortController = null;
+}
+
 function resetResultsState(context: PickerContext, message?: string) {
   context.searchResults = [];
   context.activeResultIndex = -1;
   context.queryInput.removeAttribute('aria-activedescendant');
   context.results.innerHTML = message ?? context.root.dataset.initialResults ?? '';
   setResultsExpanded(context, false);
+}
+
+function showResultsMessage(context: PickerContext, message: string) {
+  context.searchResults = [];
+  context.activeResultIndex = -1;
+  context.queryInput.removeAttribute('aria-activedescendant');
+  context.results.textContent = message;
+  setResultsExpanded(context, true);
 }
 
 function applySelection(
@@ -81,6 +98,8 @@ function applySelection(
     context.latInput.value = '';
     context.lngInput.value = '';
     context.marker.setStyle({ opacity: 0, fillOpacity: 0 });
+    context.clearButton.hidden = true;
+    context.root.dataset.hasSelection = 'false';
     setSummary(context, context.root.dataset.initialSummary ?? '');
     return;
   }
@@ -92,9 +111,11 @@ function applySelection(
   context.marker.setLatLng([selection.lat, selection.lng]);
   context.marker.setStyle({ opacity: 1, fillOpacity: 0.85 });
   context.map.setView([selection.lat, selection.lng], 14);
+  context.clearButton.hidden = false;
+  context.root.dataset.hasSelection = 'true';
   setSummary(
     context,
-    `<strong>${context.root.dataset.selectedLabel ?? 'Selected'}:</strong> ${selection.name}`,
+    `<strong>${escapeHtml(context.root.dataset.selectedLabel ?? 'Selected')}:</strong> ${escapeHtml(selection.name)}`,
   );
 }
 
@@ -103,14 +124,17 @@ function clearSelectionData(context: PickerContext) {
   context.latInput.value = '';
   context.lngInput.value = '';
   context.marker.setStyle({ opacity: 0, fillOpacity: 0 });
+  context.clearButton.hidden = true;
+  context.root.dataset.hasSelection = 'false';
   setSummary(context, context.root.dataset.initialSummary ?? '');
 }
 
-async function runSearch(query: string, signal?: AbortSignal) {
+async function runSearch(query: string, locale: Locale, signal?: AbortSignal) {
   const url = new URL('https://nominatim.openstreetmap.org/search');
   url.searchParams.set('q', query);
   url.searchParams.set('format', 'jsonv2');
   url.searchParams.set('limit', '5');
+  url.searchParams.set('accept-language', locale);
 
   const response = await fetch(url.toString(), {
     headers: {
@@ -124,6 +148,28 @@ async function runSearch(query: string, signal?: AbortSignal) {
   }
 
   return (await response.json()) as SearchResult[];
+}
+
+async function runReverseSearch(lat: number, lng: number, locale: Locale, signal?: AbortSignal) {
+  const url = new URL('https://nominatim.openstreetmap.org/reverse');
+  url.searchParams.set('lat', String(lat));
+  url.searchParams.set('lon', String(lng));
+  url.searchParams.set('format', 'jsonv2');
+  url.searchParams.set('zoom', '14');
+  url.searchParams.set('accept-language', locale);
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      Accept: 'application/json',
+    },
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Reverse search failed: ${response.status}`);
+  }
+
+  return (await response.json()) as SearchResult;
 }
 
 function getResultId(context: PickerContext, index: number) {
@@ -153,12 +199,21 @@ function updateActiveResult(context: PickerContext, nextIndex: number) {
 }
 
 function applySearchResult(context: PickerContext, result: SearchResult) {
+  abortInFlightResolve(context);
   applySelection(context, {
     name: result.display_name,
     lat: Number(result.lat),
     lng: Number(result.lon),
   });
   resetResultsState(context, context.root.dataset.initialResults ?? '');
+}
+
+function getResultCopy(result: SearchResult) {
+  const parts = result.display_name.split(',').map((part) => part.trim()).filter(Boolean);
+  const title = result.name?.trim() || parts.shift() || result.display_name;
+  const meta = parts.join(', ');
+
+  return { title, meta };
 }
 
 function renderSearchResults(context: PickerContext, results: SearchResult[]) {
@@ -173,8 +228,10 @@ function renderSearchResults(context: PickerContext, results: SearchResult[]) {
   }
 
   context.results.innerHTML = results
-    .map(
-      (result, index) => `
+    .map((result, index) => {
+      const { title, meta } = getResultCopy(result);
+
+      return `
         <button
           aria-selected="${index === 0 ? 'true' : 'false'}"
           class="location-result-button"
@@ -184,11 +241,11 @@ function renderSearchResults(context: PickerContext, results: SearchResult[]) {
           role="option"
           type="button"
         >
-          <span class="location-result-title">${result.display_name}</span>
-          <span class="location-result-meta">${Number(result.lat).toFixed(5)}, ${Number(result.lon).toFixed(5)}</span>
+          <span class="location-result-title">${escapeHtml(title)}</span>
+          ${meta ? `<span class="location-result-meta">${escapeHtml(meta)}</span>` : ''}
         </button>
-      `,
-    )
+      `;
+    })
     .join('');
 
   context.results.querySelectorAll<HTMLButtonElement>('[data-location-result-index]').forEach((button) => {
@@ -203,6 +260,41 @@ function renderSearchResults(context: PickerContext, results: SearchResult[]) {
 
   updateActiveResult(context, 0);
   setResultsExpanded(context, true);
+}
+
+async function resolveCoordinateName(
+  context: PickerContext,
+  lat: number,
+  lng: number,
+  fallbackName: string,
+) {
+  abortInFlightResolve(context);
+  context.resolveRequestId += 1;
+  const requestId = context.resolveRequestId;
+  const abortController = new AbortController();
+  context.resolveAbortController = abortController;
+  const locale = document.documentElement.lang as Locale;
+
+  applySelection(context, { name: fallbackName, lat, lng });
+  setSummary(context, escapeHtml(context.root.dataset.resolvingLabel ?? fallbackName));
+
+  try {
+    const result = await runReverseSearch(lat, lng, locale, abortController.signal);
+
+    if (requestId !== context.resolveRequestId || !result.display_name) {
+      return;
+    }
+
+    applySelection(context, { name: result.display_name, lat, lng });
+  } catch (error) {
+    if ((error as Error).name !== 'AbortError') {
+      applySelection(context, { name: fallbackName, lat, lng });
+    }
+  } finally {
+    if (context.resolveAbortController === abortController) {
+      context.resolveAbortController = null;
+    }
+  }
 }
 
 function createPickerContext(root: HTMLElement) {
@@ -266,17 +358,21 @@ function createPickerContext(root: HTMLElement) {
     searchRequestId: 0,
     searchAbortController: null,
     searchDebounceId: null,
+    resolveRequestId: 0,
+    resolveAbortController: null,
   };
 
   setInitialMessages(context);
   setResultsExpanded(context, false);
 
   map.on('click', (event) => {
-    applySelection(context, {
-      name: root.dataset.unnamedLabel ?? 'Pinned location',
-      lat: event.latlng.lat,
-      lng: event.latlng.lng,
-    });
+    resetResultsState(context, context.root.dataset.initialResults ?? '');
+    void resolveCoordinateName(
+      context,
+      event.latlng.lat,
+      event.latlng.lng,
+      root.dataset.unnamedLabel ?? 'Pinned location',
+    );
   });
 
   const existingLat = Number(latInput.value);
@@ -301,7 +397,11 @@ async function executeSearch(context: PickerContext) {
   abortInFlightSearch(context);
 
   if (query.length < 2) {
-    resetResultsState(context, query ? context.root.dataset.emptyQueryLabel ?? 'Write a location to search' : context.root.dataset.initialResults ?? '');
+    if (query) {
+      showResultsMessage(context, context.root.dataset.emptyQueryLabel ?? 'Write a location to search');
+    } else {
+      resetResultsState(context, context.root.dataset.initialResults ?? '');
+    }
     return;
   }
 
@@ -313,7 +413,11 @@ async function executeSearch(context: PickerContext) {
   setResultsExpanded(context, true);
 
   try {
-    const results = await runSearch(query, abortController.signal);
+    const results = await runSearch(
+      query,
+      document.documentElement.lang as Locale,
+      abortController.signal,
+    );
 
     if (requestId !== context.searchRequestId) {
       return;
@@ -325,7 +429,7 @@ async function executeSearch(context: PickerContext) {
       return;
     }
 
-    resetResultsState(context, context.root.dataset.searchErrorLabel ?? 'Search error');
+    showResultsMessage(context, context.root.dataset.searchErrorLabel ?? 'Search error');
   } finally {
     if (context.searchAbortController === abortController) {
       context.searchAbortController = null;
@@ -392,6 +496,7 @@ export function initLocationPickers() {
 
       clearDebounce(existingContext);
       abortInFlightSearch(existingContext);
+      abortInFlightResolve(existingContext);
 
       if (!Number.isNaN(existingLat) && !Number.isNaN(existingLng) && existingContext.nameInput.value) {
         applySelection(existingContext, {
@@ -424,12 +529,14 @@ export function initLocationPickers() {
       if (!context.queryInput.value.trim()) {
         clearDebounce(context);
         abortInFlightSearch(context);
+        abortInFlightResolve(context);
         resetResultsState(context, root.dataset.initialResults ?? '');
         applySelection(context, null);
         return;
       }
 
       if (context.nameInput.value && context.queryInput.value.trim() !== context.nameInput.value) {
+        abortInFlightResolve(context);
         clearSelectionData(context);
       }
 
@@ -449,6 +556,7 @@ export function initLocationPickers() {
     context.clearButton.addEventListener('click', () => {
       clearDebounce(context);
       abortInFlightSearch(context);
+      abortInFlightResolve(context);
       context.queryInput.value = '';
       resetResultsState(context, root.dataset.initialResults ?? '');
       applySelection(context, null);
@@ -456,7 +564,7 @@ export function initLocationPickers() {
 
     context.currentButton?.addEventListener('click', () => {
       if (!navigator.geolocation) {
-        resetResultsState(context, context.root.dataset.searchErrorLabel ?? 'Search error');
+        showResultsMessage(context, context.root.dataset.searchErrorLabel ?? 'Search error');
         return;
       }
 
@@ -467,20 +575,21 @@ export function initLocationPickers() {
           const { latitude, longitude } = position.coords;
 
           if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-            resetResultsState(context, context.root.dataset.searchErrorLabel ?? 'Search error');
+            showResultsMessage(context, context.root.dataset.searchErrorLabel ?? 'Search error');
             return;
           }
 
-          applySelection(context, {
-            name: context.root.dataset.currentLocationLabel ?? context.root.dataset.unnamedLabel ?? 'Current location',
-            lat: latitude,
-            lng: longitude,
-          });
           resetResultsState(context, context.root.dataset.initialResults ?? '');
+          void resolveCoordinateName(
+            context,
+            latitude,
+            longitude,
+            context.root.dataset.currentLocationLabel ?? context.root.dataset.unnamedLabel ?? 'Current location',
+          );
         },
         () => {
           context.currentButton?.removeAttribute('disabled');
-          resetResultsState(context, context.root.dataset.searchErrorLabel ?? 'Search error');
+          showResultsMessage(context, context.root.dataset.searchErrorLabel ?? 'Search error');
         },
         { enableHighAccuracy: true, maximumAge: 30000, timeout: 10000 },
       );

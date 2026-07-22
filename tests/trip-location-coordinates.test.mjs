@@ -30,6 +30,8 @@ describe('trip location coordinate saving', () => {
 
   it('renders the trip location picker as a required mapped field', () => {
     const source = readText('src/components/app/TripFormFields.astro');
+    const picker = readText('src/components/app/LocationPickerFields.astro');
+    const pickerScript = readText('src/scripts/pages/plan-location-picker.ts');
 
     assert.match(source, /LocationPickerFields/);
     assert.match(source, /nameFieldName="location"/);
@@ -37,6 +39,12 @@ describe('trip location coordinate saving', () => {
     assert.match(source, /lngFieldName="locationLng"/);
     assert.match(source, /queryFieldName="locationQuery"/);
     assert.match(source, /required/);
+    assert.match(source, /emptySelectionKey="trip\.form\.locationNoneSelected"/);
+    assert.match(picker, /location-picker__workspace/);
+    assert.match(picker, /data-location-selected-summary/);
+    assert.match(picker, /plan\.location\.mapHint/);
+    assert.match(pickerScript, /runReverseSearch/);
+    assert.match(pickerScript, /escapeHtml/);
   });
 
   it('blocks create and edit when the trip location text has no coordinates', () => {
@@ -77,9 +85,15 @@ describe('trip location coordinate saving', () => {
     assert.equal(typeof es['trip.form.locationClear'], 'string');
     assert.equal(typeof es['trip.form.locationSelectionRequired'], 'string');
     assert.equal(typeof es['trip.form.locationInvalidCoordinates'], 'string');
+    assert.equal(typeof es['trip.form.locationNoneSelected'], 'string');
+    assert.equal(typeof es['plan.location.mapHint'], 'string');
+    assert.equal(typeof es['plan.location.resolving'], 'string');
     assert.equal(typeof en['trip.form.locationHelper'], 'string');
     assert.equal(typeof en['trip.form.locationClear'], 'string');
     assert.equal(typeof en['trip.form.locationSelectionRequired'], 'string');
     assert.equal(typeof en['trip.form.locationInvalidCoordinates'], 'string');
+    assert.equal(typeof en['trip.form.locationNoneSelected'], 'string');
+    assert.equal(typeof en['plan.location.mapHint'], 'string');
+    assert.equal(typeof en['plan.location.resolving'], 'string');
   });
 });

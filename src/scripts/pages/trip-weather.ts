@@ -4,6 +4,7 @@ import { formatFriendlyDate } from '../../lib/app/format';
 import type { TripRecord } from '../../lib/app/models';
 import {
   fetchMergedWeatherDataset,
+  getTripWeatherCoordinates,
   getTripWeatherRangeForYear,
   getTripWeatherRequirement,
   getTripWeatherYears,
@@ -349,9 +350,10 @@ export function mountTripWeatherPage({ locale }: { locale: Locale }) {
     }
 
     const requirement = getTripWeatherRequirement(currentTrip);
+    const weatherCoordinates = getTripWeatherCoordinates(currentTrip);
     const range = getTripWeatherRangeForYear(currentTrip, year);
 
-    if (!requirement.ready || !range || typeof currentTrip.locationLat !== 'number' || typeof currentTrip.locationLng !== 'number') {
+    if (!requirement.ready || !weatherCoordinates || !range) {
       const targetDays = document.querySelector<HTMLElement>('[data-weather-days]');
 
       if (targetDays) {
@@ -371,8 +373,8 @@ export function mountTripWeatherPage({ locale }: { locale: Locale }) {
 
     try {
       const dataset = await fetchMergedWeatherDataset(
-        currentTrip.locationLat,
-        currentTrip.locationLng,
+        weatherCoordinates.latitude,
+        weatherCoordinates.longitude,
         range.startDate,
         range.endDate,
       );

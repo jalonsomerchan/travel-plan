@@ -301,6 +301,7 @@ export function syncTripNavigation(locale: Locale, tripId: string) {
   setNavigationLinkHref('trip-ai-prompt-link', getAppUrl(locale, 'trip-ai-prompt', { trip: tripId }));
   setNavigationLinkHref('trip-accommodation-link', getAppUrl(locale, 'trip-accommodation', { trip: tripId }));
   setNavigationLinkHref('trip-pois-link', getAppUrl(locale, 'trip-pois', { trip: tripId }));
+  setNavigationLinkHref('trip-freetour-link', getAppUrl(locale, 'trip-freetour', { trip: tripId }));
   setNavigationLinkHref('trip-members-link', getAppUrl(locale, 'trip-members', { trip: tripId }));
   setNavigationLinkHref('trip-calendar-link', getAppUrl(locale, 'calendar', { trip: tripId }));
   setNavigationLinkHref('trip-map-link', getAppUrl(locale, 'map', { trip: tripId }));

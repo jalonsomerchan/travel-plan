@@ -18,6 +18,8 @@ import invitesEn from './feature-translations/invites/en.json';
 import invitesEs from './feature-translations/invites/es.json';
 import listViewEn from './feature-translations/list-view/en.json';
 import listViewEs from './feature-translations/list-view/es.json';
+import freetoursEn from './feature-translations/freetours/en.json';
+import freetoursEs from './feature-translations/freetours/es.json';
 import mapEn from './feature-translations/map/en.json';
 import mapEs from './feature-translations/map/es.json';
 import mapVisibilityEn from './feature-translations/map-visibility/en.json';
@@ -51,6 +53,7 @@ export type TranslationKey =
   | keyof typeof globalTodayEs
   | keyof typeof invitesEs
   | keyof typeof listViewEs
+  | keyof typeof freetoursEs
   | keyof typeof mapEs
   | keyof typeof mapVisibilityEs
   | keyof typeof planFormLayoutEs
@@ -76,6 +79,7 @@ const translations: Record<Locale, TranslationDictionary> = {
     ...globalTodayEs,
     ...invitesEs,
     ...listViewEs,
+    ...freetoursEs,
     ...mapEs,
     ...mapVisibilityEs,
     ...planFormLayoutEs,
@@ -98,6 +102,7 @@ const translations: Record<Locale, TranslationDictionary> = {
     ...globalTodayEn,
     ...invitesEn,
     ...listViewEn,
+    ...freetoursEn,
     ...mapEn,
     ...mapVisibilityEn,
     ...planFormLayoutEn,

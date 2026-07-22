@@ -4,7 +4,6 @@ import AppShell from '../app/AppShell.astro';
 import LoadingState from '../app/LoadingState.astro';
 import NearbyPoiExplorer from '../app/NearbyPoiExplorer.astro';
 import TripActionsMenu from '../app/TripActionsMenu.astro';
-import TripNavigationTopbar from '../app/TripNavigationTopbar.astro';
 import { type Locale } from '../../config/site';
 import { getLocalizedPath, useTranslations } from '../../i18n/ui';
 
@@ -19,7 +18,6 @@ const viewListenGuideLabel = t('plan.aiTour.viewListenAction');
 <BaseLayout title={t('plan.metaTitle')} description={t('plan.metaDescription')} locale={locale}>
   <AppShell
     tripContext
-    eyebrow={t('plan.eyebrow')}
     title={t('plan.title')}
     description={t('plan.description')}
     loading
@@ -31,7 +29,6 @@ const viewListenGuideLabel = t('plan.aiTour.viewListenAction');
       { label: t('plan.breadcrumb'), key: 'plan' },
     ]}
   >
-    <TripNavigationTopbar slot="topbar" locale={locale} fallbackHref={dashboardUrl} />
     <TripActionsMenu slot="trip-context-action" locale={locale} fallbackHref={dashboardUrl} />
     <div slot="body" class="pt-6">
       <div class="mb-6 flex flex-wrap gap-3">

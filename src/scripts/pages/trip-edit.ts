@@ -5,6 +5,7 @@ import {
 } from '../../lib/app/accommodation';
 import { setButtonBusy, setMessage } from '../../lib/app/dom';
 import type { TripRecord } from '../../lib/app/models';
+import { getFreetourIdsFromFormData } from '../../lib/app/trip-freetours';
 import { getTripLocationInputFromForm, getTripLocationValidationKey } from '../../lib/app/trip-location';
 import { getAppUrl } from '../../lib/app/routes';
 import { validateTripDateRange } from '../../lib/app/trip-date-range';
@@ -13,7 +14,6 @@ import { getTripOnce } from '../../lib/firebase/trip-reads';
 import { deleteTrip, updateTrip } from '../../lib/firebase/trips';
 import {
   ensureFirebaseReady,
-  formatTripDateRange,
   getPageTranslator,
   redirectHome,
   syncTripParentNavigation,
@@ -26,7 +26,6 @@ export function mountTripEditPage({ locale }: { locale: Locale }) {
   const tripId = new URL(window.location.href).searchParams.get('trip') ?? '';
   const form = document.querySelector<HTMLFormElement>('#trip-form');
   const message = document.querySelector<HTMLElement>('#trip-form-message');
-  const context = document.querySelector<HTMLElement>('[data-trip-context]');
   const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]') ?? null;
   const deleteButton = document.querySelector<HTMLButtonElement>('[data-trip-delete-button]');
   const t = getPageTranslator(locale);
@@ -38,7 +37,6 @@ export function mountTripEditPage({ locale }: { locale: Locale }) {
 
   const syncTripForm = (trip: TripRecord) => {
     syncTripShell(locale, trip);
-    if (context) context.textContent = `${trip.name} · ${formatTripDateRange(locale, trip)}`;
     (form.elements.namedItem('name') as HTMLInputElement).value = trip.name;
     (form.elements.namedItem('location') as HTMLInputElement).value = trip.location;
     (form.elements.namedItem('locationLat') as HTMLInputElement).value =
@@ -49,6 +47,9 @@ export function mountTripEditPage({ locale }: { locale: Locale }) {
     (form.elements.namedItem('startDate') as HTMLInputElement).value = trip.startDate;
     (form.elements.namedItem('endDate') as HTMLInputElement).value = trip.endDate;
     (form.elements.namedItem('status') as HTMLSelectElement).value = trip.status;
+    form.querySelectorAll<HTMLInputElement>('input[name="freetourIds"]').forEach((input) => {
+      input.checked = trip.freetourIds.includes(input.value);
+    });
     (form.elements.namedItem('accommodationName') as HTMLInputElement).value =
       trip.accommodation?.name ?? '';
     (form.elements.namedItem('accommodationAccessDetails') as HTMLTextAreaElement).value =
@@ -124,6 +125,7 @@ export function mountTripEditPage({ locale }: { locale: Locale }) {
         startDate,
         endDate,
         status: String(data.get('status') ?? 'idea') as TripRecord['status'],
+        freetourIds: getFreetourIdsFromFormData(data),
         accommodation: getAccommodationInputFromForm(form),
         parentTripId: currentTrip?.parentTripId,
       });

@@ -14,15 +14,16 @@ function readJson(path) {
 }
 
 describe('trip form layout', () => {
-  it('uses the same full-width desktop layout pattern as plan forms', () => {
+  it('keeps trip editing in clear full-width sections', () => {
     const form = readText('src/components/app/TripFormFields.astro');
     const createPage = readText('src/components/pages/TripCreatePage.astro');
     const editPage = readText('src/components/pages/TripEditPage.astro');
 
     assert.match(form, /data-trip-form-layout/);
-    assert.match(form, /xl:grid-cols-\[minmax\(0,1\.1fr\)_minmax\(22rem,0\.9fr\)\]/);
-    assert.match(form, /data-trip-form-sidebar/);
-    assert.match(form, /xl:sticky xl:top-24/);
+    assert.match(form, /xl:grid-cols-5/);
+    assert.match(form, /data-trip-form-optional-grid/);
+    assert.doesNotMatch(form, /data-trip-form-sidebar/);
+    assert.doesNotMatch(form, /xl:sticky/);
     assert.match(form, /trip\.form\.sectionBasics/);
     assert.match(form, /trip\.form\.sectionDestination/);
     assert.match(form, /trip\.form\.sectionAccommodationHelp/);
@@ -31,7 +32,8 @@ describe('trip form layout', () => {
     assert.doesNotMatch(form, /name="startDate"[^>]*required/);
     assert.doesNotMatch(form, /name="endDate"[^>]*required/);
     assert.match(createPage, /class="w-full space-y-4"/);
-    assert.match(editPage, /class="mt-6 w-full space-y-4"/);
+    assert.match(editPage, /class="w-full space-y-6"/);
+    assert.doesNotMatch(editPage, /data-trip-context/);
     assert.doesNotMatch(createPage, /max-w-3xl/);
     assert.doesNotMatch(editPage, /max-w-3xl/);
   });

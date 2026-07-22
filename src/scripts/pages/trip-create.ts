@@ -3,6 +3,7 @@ import type { Locale } from '../../config/site';
 import { getAccommodationInputFromForm } from '../../lib/app/accommodation';
 import { setButtonBusy, setMessage } from '../../lib/app/dom';
 import type { TripRecord } from '../../lib/app/models';
+import { getFreetourIdsFromFormData } from '../../lib/app/trip-freetours';
 import { getTripLocationInputFromForm, getTripLocationValidationKey } from '../../lib/app/trip-location';
 import { getAppUrl } from '../../lib/app/routes';
 import { validateTripDateRange } from '../../lib/app/trip-date-range';
@@ -62,6 +63,7 @@ export function mountTripCreatePage({ locale }: { locale: Locale }) {
         startDate,
         endDate,
         status: String(data.get('status') ?? 'idea') as TripRecord['status'],
+        freetourIds: getFreetourIdsFromFormData(data),
         accommodation: getAccommodationInputFromForm(form),
         parentTripId: parentTripId || undefined,
       });

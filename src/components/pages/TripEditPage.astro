@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppShell from '../app/AppShell.astro';
 import TripActionsMenu from '../app/TripActionsMenu.astro';
-import TripNavigationTopbar from '../app/TripNavigationTopbar.astro';
 import Button from '../Button.astro';
 import TripFormFields from '../app/TripFormFields.astro';
 import { type Locale } from '../../config/site';
@@ -17,7 +16,6 @@ const dashboardUrl = getLocalizedPath('/app/', locale);
 <BaseLayout title={t('tripEdit.metaTitle')} description={t('tripEdit.metaDescription')} locale={locale}>
   <AppShell
     tripContext
-    eyebrow={t('tripEdit.eyebrow')}
     title={t('tripEdit.title')}
     description={t('tripEdit.description')}
     breadcrumbs={[
@@ -27,19 +25,23 @@ const dashboardUrl = getLocalizedPath('/app/', locale);
       { label: t('tripEdit.breadcrumb') },
     ]}
   >
-    <TripNavigationTopbar slot="topbar" locale={locale} fallbackHref={dashboardUrl} />
     <TripActionsMenu slot="trip-context-action" locale={locale} fallbackHref={dashboardUrl} />
-    <div slot="body" class="mt-8 border-t border-[var(--color-border)] pt-6">
-      <h2 class="text-2xl font-black" data-trip-context>{t('trip.detailsTitle')}</h2>
-      <form class="mt-6 w-full space-y-4" id="trip-form">
+    <div slot="body" class="pt-6">
+      <form class="w-full space-y-6" id="trip-form">
         <TripFormFields locale={locale} prefix="trip-edit" />
-        <p class="text-sm text-[var(--color-text-soft)]" id="trip-form-message" role="status" aria-live="polite">{t('trip.form.helper')}</p>
-        <div class="flex flex-wrap gap-3">
-          <Button type="submit">{t('trip.form.save')}</Button>
-          <button class="app-card-link" data-trip-delete-button data-variant="danger" type="button">
-            {t('tripEdit.deleteAction')}
-          </button>
-        </div>
+        <footer class="border-t border-[var(--color-border)] pt-5">
+          <p class="text-sm text-[var(--color-text-soft)]" id="trip-form-message" role="status" aria-live="polite">{t('trip.form.helper')}</p>
+          <div class="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              class="app-card-link border border-[color-mix(in_srgb,var(--color-danger),transparent_55%)] bg-transparent text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]"
+              data-trip-delete-button
+              type="button"
+            >
+              {t('tripEdit.deleteAction')}
+            </button>
+            <Button class="min-w-40" type="submit">{t('trip.form.save')}</Button>
+          </div>
+        </footer>
       </form>
     </div>
   </AppShell>

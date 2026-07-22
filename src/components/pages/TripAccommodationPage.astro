@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppShell from '../app/AppShell.astro';
 import LoadingState from '../app/LoadingState.astro';
 import TripActionsMenu from '../app/TripActionsMenu.astro';
-import TripNavigationTopbar from '../app/TripNavigationTopbar.astro';
 import Button from '../Button.astro';
 import AccommodationFormFields from '../app/AccommodationFormFields.astro';
 import { type Locale } from '../../config/site';
@@ -21,7 +20,6 @@ const dashboardUrl = getLocalizedPath('/app/', locale);
 <BaseLayout title={t('accommodation.metaTitle')} description={t('accommodation.metaDescription')} locale={locale}>
   <AppShell
     tripContext
-    eyebrow={t('accommodation.eyebrow')}
     title={t('accommodation.title')}
     description={t('accommodation.description')}
     loading
@@ -33,7 +31,6 @@ const dashboardUrl = getLocalizedPath('/app/', locale);
       { label: t('accommodation.breadcrumb'), key: 'trip-accommodation' },
     ]}
   >
-    <TripNavigationTopbar slot="topbar" locale={locale} fallbackHref={dashboardUrl} />
     <TripActionsMenu slot="trip-context-action" locale={locale} fallbackHref={dashboardUrl} />
     <div slot="body" class="pt-6">
       <div data-accommodation-view>

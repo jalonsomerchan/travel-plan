@@ -4,6 +4,7 @@ import type { Locale } from '../../config/site';
 
 interface Props {
   clearButtonName: string;
+  emptySelectionKey?: string;
   helperKey?: string;
   latFieldName: string;
   locale: Locale;
@@ -21,6 +22,7 @@ interface Props {
 
 const {
   clearButtonName,
+  emptySelectionKey = 'plan.location.noneSelected',
   helperKey = 'plan.location.helper',
   latFieldName,
   locale,
@@ -40,7 +42,7 @@ const currentLocationLabel = useCurrentLocationName ?? t('plan.location.useCurre
 ---
 
 <section
-  class="space-y-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-4"
+  class="location-picker"
   data-location-picker
   data-empty-query-label={t('plan.location.emptyQuery')}
   data-current-location-label={t('plan.location.currentLocation')}
@@ -48,73 +50,95 @@ const currentLocationLabel = useCurrentLocationName ?? t('plan.location.useCurre
   data-no-results-label={t('plan.location.noResults')}
   data-search-error-label={t('plan.location.searchError')}
   data-searching-label={t('plan.location.searching')}
+  data-resolving-label={t('plan.location.resolving')}
   data-selected-label={t('plan.location.selected')}
   data-results-id={`${prefix}-location-results`}
   data-testid={rootTestId}
   data-unnamed-label={t('plan.location.unnamed')}
 >
-  <div>
+  <div class="location-picker__search">
     <label class="field-label" for={`${prefix}-location-query`}>{queryFieldLabel}</label>
-    <div class="relative">
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <div class="relative flex-1">
-          <input
-            aria-autocomplete="list"
-            aria-controls={`${prefix}-location-results`}
-            aria-expanded="false"
-            autocomplete="off"
-            class="field-input"
-            id={`${prefix}-location-query`}
-            name={queryFieldName}
-            placeholder={queryPlaceholder ?? t('plan.location.placeholder')}
-            required={required}
-            role="combobox"
-            type="search"
-            data-location-query
-          />
-        </div>
-        <button
-          class="inline-flex items-center justify-center rounded-full bg-[var(--color-secondary)] px-4 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-xs)] transition hover:opacity-90"
-          type="button"
-          data-location-search-button
-        >
-          {searchButtonName}
-        </button>
-        <button
-          class="inline-flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-[var(--shadow-xs)] transition hover:bg-[var(--color-surface-soft)]"
-          type="button"
-          data-location-current-button
-        >
-          {currentLocationLabel}
-        </button>
+    <div class="location-picker__controls">
+      <div class="location-picker__input-wrap">
+        <svg aria-hidden="true" class="location-picker__input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-4-4"></path>
+        </svg>
+        <input
+          aria-autocomplete="list"
+          aria-controls={`${prefix}-location-results`}
+          aria-expanded="false"
+          autocomplete="off"
+          class="field-input location-picker__input"
+          id={`${prefix}-location-query`}
+          name={queryFieldName}
+          placeholder={queryPlaceholder ?? t('plan.location.placeholder')}
+          required={required}
+          role="combobox"
+          type="search"
+          data-location-query
+        />
       </div>
-      <div
-        class="absolute left-0 right-0 top-[calc(100%+0.75rem)] z-20 max-h-72 overflow-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-raised)] p-3 text-sm text-[var(--color-text-muted)] shadow-[var(--shadow-md)]"
-        hidden
-        id={`${prefix}-location-results`}
-        role="listbox"
-        aria-label={queryFieldLabel}
-        data-location-search-results
-      >
-        {t('plan.location.initialState')}
-      </div>
+      <button class="app-card-link" data-location-search-button data-variant="primary" type="button">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8">
+          <circle cx="8.5" cy="8.5" r="5"></circle>
+          <path d="m12.5 12.5 4 4"></path>
+        </svg>
+        <span>{searchButtonName}</span>
+      </button>
+      <button class="app-card-link" data-location-current-button data-variant="secondary" type="button">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7">
+          <circle cx="10" cy="10" r="3"></circle>
+          <path d="M10 2v2M10 16v2M2 10h2M16 10h2"></path>
+        </svg>
+        <span>{currentLocationLabel}</span>
+      </button>
     </div>
     <p class="mt-2 text-sm text-[var(--color-text-soft)]">{t(helperKey)}</p>
-  </div>
-  <div class="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-raised)]">
-    <div class="plan-location-map" data-location-map></div>
-  </div>
-  <div class="space-y-3">
-    <div class="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-raised)] p-3 text-sm text-[var(--color-text-muted)]" data-location-selected-summary>
-      {t('plan.location.noneSelected')}
-    </div>
-    <button
-      class="inline-flex rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-text)] transition hover:bg-[var(--color-surface-raised)]"
-      type="button"
-      data-location-clear-button
+    <div
+      class="location-picker__results"
+      hidden
+      id={`${prefix}-location-results`}
+      role="listbox"
+      aria-label={queryFieldLabel}
+      data-location-search-results
     >
-      {clearButtonName}
-    </button>
+      {t('plan.location.initialState')}
+    </div>
+  </div>
+
+  <div class="location-picker__workspace">
+    <div class="location-picker__map-frame">
+      <div class="plan-location-map" data-location-map></div>
+      <p class="location-picker__map-hint">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+          <path d="M10 18s5-4.4 5-10a5 5 0 1 0-10 0c0 5.6 5 10 5 10Z"></path>
+          <circle cx="10" cy="8" r="1.7"></circle>
+        </svg>
+        <span>{t('plan.location.mapHint')}</span>
+      </p>
+    </div>
+    <aside class="location-picker__selection" aria-label={t('plan.location.selected')}>
+      <p class="location-picker__selection-label">{t('plan.location.selected')}</p>
+      <div class="location-picker__summary">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+          <path d="M10 18s5-4.4 5-10a5 5 0 1 0-10 0c0 5.6 5 10 5 10Z"></path>
+          <circle cx="10" cy="8" r="1.7"></circle>
+        </svg>
+        <p data-location-selected-summary role="status" aria-live="polite">
+          {t(emptySelectionKey)}
+        </p>
+      </div>
+      <button
+        class="app-card-link location-picker__clear"
+        data-location-clear-button
+        data-variant="secondary"
+        hidden
+        type="button"
+      >
+        {clearButtonName}
+      </button>
+    </aside>
   </div>
   <input type="hidden" name={nameFieldName} data-location-name />
   <input type="hidden" name={latFieldName} data-location-lat />

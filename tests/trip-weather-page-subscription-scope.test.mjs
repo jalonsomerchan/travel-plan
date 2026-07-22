@@ -20,3 +20,20 @@ describe('trip weather page subscription scope usage', () => {
     assert.match(source, /subscriptions\.add\(\n\s*subscribeTrip\(/);
   });
 });
+
+describe('trip weather coordinates', () => {
+  it('falls back to the trip coordinates when accommodation coordinates are unavailable', () => {
+    const weather = readText('src/lib/app/weather.ts');
+    const tripPage = readText('src/scripts/pages/trip.ts');
+    const weatherPage = readText('src/scripts/pages/trip-weather.ts');
+
+    assert.match(weather, /getLocationCoordinates\(trip\.accommodation\) \?\? getLocationCoordinates\(trip\)/);
+    assert.match(weather, /const missingLocation = !getTripWeatherCoordinates\(trip\)/);
+
+    for (const source of [tripPage, weatherPage]) {
+      assert.match(source, /const weatherCoordinates = getTripWeatherCoordinates\(/);
+      assert.match(source, /weatherCoordinates\.latitude/);
+      assert.match(source, /weatherCoordinates\.longitude/);
+    }
+  });
+});

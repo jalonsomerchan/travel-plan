@@ -17,6 +17,7 @@ export type AppView =
   | 'trip-accommodation'
   | 'trip-pois'
   | 'trip-pois-ai'
+  | 'trip-freetour'
   | 'trip-members'
   | 'trip-invites'
   | 'plan'
@@ -42,6 +43,7 @@ const appPaths: Record<AppView, string> = {
   'trip-accommodation': 'app/trip-accommodation',
   'trip-pois': 'app/trip-pois',
   'trip-pois-ai': 'app/trip-pois-ai',
+  'trip-freetour': 'app/trip-freetour',
   'trip-members': 'app/trip-members',
   'trip-invites': 'app/trip-invites',
   plan: 'app/plan',

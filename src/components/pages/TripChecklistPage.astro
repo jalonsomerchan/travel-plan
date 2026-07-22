@@ -4,7 +4,6 @@ import AppShell from '../app/AppShell.astro';
 import ChecklistItemFormFields from '../app/ChecklistItemFormFields.astro';
 import LoadingState from '../app/LoadingState.astro';
 import TripActionsMenu from '../app/TripActionsMenu.astro';
-import TripNavigationTopbar from '../app/TripNavigationTopbar.astro';
 import Button from '../Button.astro';
 import { type Locale } from '../../config/site';
 import { getLocalizedPath, useTranslations } from '../../i18n/ui';
@@ -31,7 +30,6 @@ const dashboardUrl = getLocalizedPath('/app/', locale);
       { label: t('tripChecklist.breadcrumb'), key: 'trip-checklist' },
     ]}
   >
-    <TripNavigationTopbar slot="topbar" locale={locale} fallbackHref={dashboardUrl} />
     <TripActionsMenu slot="trip-context-action" locale={locale} fallbackHref={dashboardUrl} />
     <div slot="body" class="pt-6">
       <section

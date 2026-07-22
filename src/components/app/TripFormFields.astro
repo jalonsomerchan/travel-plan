@@ -1,6 +1,7 @@
 ---
 import AccommodationFormFields from './AccommodationFormFields.astro';
 import LocationPickerFields from './LocationPickerFields.astro';
+import FreetourFormFields from './FreetourFormFields.astro';
 import { useTranslations } from '../../i18n/ui';
 import type { Locale } from '../../config/site';
 import { tripStatusValues } from '../../lib/app/models';
@@ -14,60 +15,59 @@ const { locale, prefix } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<div class="grid gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(22rem,0.9fr)] xl:items-start" data-trip-form-layout>
-  <div class="space-y-5">
-    <section class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-4 md:p-5">
-      <div class="mb-4">
-        <h2 class="text-base font-black text-[var(--color-text)]">{t('trip.form.sectionBasics')}</h2>
-        <p class="mt-1 text-sm text-[var(--color-text-soft)]">{t('trip.form.sectionBasicsHelp')}</p>
+<div class="space-y-5" data-trip-form-layout>
+  <section class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-4 md:p-5">
+    <div class="mb-5">
+      <h2 class="text-lg font-black text-[var(--color-text)]">{t('trip.form.sectionBasics')}</h2>
+      <p class="mt-1 text-sm text-[var(--color-text-soft)]">{t('trip.form.sectionBasicsHelp')}</p>
+    </div>
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      <div class="md:col-span-2 xl:col-span-2">
+        <label class="field-label" for={`${prefix}-name`}>{t('trip.form.name')}</label>
+        <input class="field-input" id={`${prefix}-name`} name="name" required />
       </div>
-      <div class="grid gap-4 md:grid-cols-2">
-        <div class="md:col-span-2">
-          <label class="field-label" for={`${prefix}-name`}>{t('trip.form.name')}</label>
-          <input class="field-input" id={`${prefix}-name`} name="name" required />
-        </div>
-        <div>
-          <label class="field-label" for={`${prefix}-start-date`}>{t('trip.form.startDate')}</label>
-          <input class="field-input" id={`${prefix}-start-date`} name="startDate" type="date" />
-        </div>
-        <div>
-          <label class="field-label" for={`${prefix}-end-date`}>{t('trip.form.endDate')}</label>
-          <input class="field-input" id={`${prefix}-end-date`} name="endDate" type="date" />
-        </div>
-        <div class="md:col-span-2">
-          <label class="field-label" for={`${prefix}-status`}>{t('trip.form.status')}</label>
-          <select class="field-select" id={`${prefix}-status`} name="status">
-            {tripStatusValues.map((status) => (
-              <option value={status}>{t(`status.trip.${status}`)}</option>
-            ))}
-          </select>
-          <p class="mt-2 text-sm text-[var(--color-text-soft)]">{t('trip.form.statusHelp')}</p>
-        </div>
+      <div>
+        <label class="field-label" for={`${prefix}-start-date`}>{t('trip.form.startDate')}</label>
+        <input class="field-input" id={`${prefix}-start-date`} name="startDate" type="date" />
       </div>
-    </section>
+      <div>
+        <label class="field-label" for={`${prefix}-end-date`}>{t('trip.form.endDate')}</label>
+        <input class="field-input" id={`${prefix}-end-date`} name="endDate" type="date" />
+      </div>
+      <div class="md:col-span-2 xl:col-span-1">
+        <label class="field-label" for={`${prefix}-status`}>{t('trip.form.status')}</label>
+        <select class="field-select" id={`${prefix}-status`} name="status">
+          {tripStatusValues.map((status) => (
+            <option value={status}>{t(`status.trip.${status}`)}</option>
+          ))}
+        </select>
+        <p class="mt-2 text-sm text-[var(--color-text-soft)]">{t('trip.form.statusHelp')}</p>
+      </div>
+    </div>
+  </section>
 
-    <section class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-4 md:p-5">
-      <div class="mb-4">
-        <h2 class="text-base font-black text-[var(--color-text)]">{t('trip.form.sectionDestination')}</h2>
-        <p class="mt-1 text-sm text-[var(--color-text-soft)]">{t('trip.form.sectionDestinationHelp')}</p>
-      </div>
-      <LocationPickerFields
-        clearButtonName={t('trip.form.locationClear')}
-        helperKey="trip.form.locationHelper"
-        latFieldName="locationLat"
-        locale={locale}
-        lngFieldName="locationLng"
-        nameFieldName="location"
-        prefix={`${prefix}-location`}
-        queryFieldLabel={t('trip.form.location')}
-        queryFieldName="locationQuery"
-        required
-        searchButtonName={t('plan.location.search')}
-      />
-    </section>
-  </div>
+  <section class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-4 md:p-5">
+    <div class="mb-5">
+      <h2 class="text-lg font-black text-[var(--color-text)]">{t('trip.form.sectionDestination')}</h2>
+      <p class="mt-1 text-sm text-[var(--color-text-soft)]">{t('trip.form.sectionDestinationHelp')}</p>
+    </div>
+    <LocationPickerFields
+      clearButtonName={t('trip.form.locationClear')}
+      emptySelectionKey="trip.form.locationNoneSelected"
+      helperKey="trip.form.locationHelper"
+      latFieldName="locationLat"
+      locale={locale}
+      lngFieldName="locationLng"
+      nameFieldName="location"
+      prefix={`${prefix}-location`}
+      queryFieldLabel={t('trip.form.location')}
+      queryFieldName="locationQuery"
+      required
+      searchButtonName={t('plan.location.search')}
+    />
+  </section>
 
-  <aside class="space-y-5 xl:sticky xl:top-24" data-trip-form-sidebar>
+  <div class="grid gap-5 xl:grid-cols-2 xl:items-start" data-trip-form-optional-grid>
     <section class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-4 md:p-5">
       <div class="mb-4">
         <span class="eyebrow">{t('accommodation.sectionEyebrow')}</span>
@@ -76,5 +76,6 @@ const t = useTranslations(locale);
       </div>
       <AccommodationFormFields locale={locale} prefix={prefix} />
     </section>
-  </aside>
+    <FreetourFormFields locale={locale} prefix={prefix} />
+  </div>
 </div>

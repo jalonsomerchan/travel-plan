@@ -233,10 +233,14 @@ export function mountTripAccommodationPage({ locale }: { locale: Locale }) {
       await updateTrip(tripId, {
         name: currentTrip.name,
         location: currentTrip.location,
+        locationLat: currentTrip.locationLat,
+        locationLng: currentTrip.locationLng,
         startDate: currentTrip.startDate,
         endDate: currentTrip.endDate,
         status: currentTrip.status,
+        freetourIds: currentTrip.freetourIds,
         accommodation: getAccommodationInputFromForm(form),
+        parentTripId: currentTrip.parentTripId,
       });
       setMessage(message, t('accommodation.form.saved'), 'success');
     } catch (error) {

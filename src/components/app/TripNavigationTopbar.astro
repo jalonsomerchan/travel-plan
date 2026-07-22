@@ -13,14 +13,14 @@ const { locale, fallbackHref } = Astro.props;
 const t = useTranslations(locale);
 const normalizePath = (path: string) => stripBasePath(path).replace(/\/$/, '') || '/';
 const isTripOverview = normalizePath(Astro.url.pathname) === normalizePath(getLocalizedPath('/app/trip/', locale));
-const initialHref = isTripOverview ? fallbackHref : getLocalizedPath('/app/trip/', locale);
 ---
 
-<div class="app-shell-topbar-row">
-  <AppBackButton
-    data-trip-back-button
-    data-trip-query-param={isTripOverview ? undefined : 'trip'}
-    fallbackHref={initialHref}
-    label={isTripOverview ? t('trip.backToDashboard') : t('trip.backToTrip')}
-  />
-</div>
+{isTripOverview && (
+  <div class="app-shell-topbar-row">
+    <AppBackButton
+      data-trip-back-button
+      fallbackHref={fallbackHref}
+      label={t('trip.backToDashboard')}
+    />
+  </div>
+)}

@@ -40,6 +40,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `docs/ai-checklist.md`: checklist para cambios relacionados con IA.
 - `docs/map-providers.md`: proveedores y criterios para mapas.
 - `docs/pwa-offline.md`: comportamiento offline y PWA.
+- `docs/freetours.md`: contrato JSON, alta de recorridos y prompt reutilizable para generar freetours.
 
 ## Archivos publicos
 
@@ -75,6 +76,11 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/data/public-pages.ts`: contenido estructurado de paginas publicas.
 - `src/data/public-page-routing.ts`: rutas y slugs de paginas publicas.
 - `src/data/public-page-ui.ts`: metadatos de UI para paginas publicas.
+- `src/data/freetours/*.json`: freetours multilingues con ruta ordenada, coordenadas, descripciones, narraciones y fuentes.
+- `src/data/freetours/amsterdam-canals-and-freedom.json`: recorrido por Ámsterdam desde Centraal hasta el Rijksmuseum.
+- `src/data/freetours/brussels-historic-centre.json`: recorrido por Bruselas desde Manneken Pis hasta el Mont des Arts.
+- `src/data/freetours/brussels-marolles-art-nouveau.json`: recorrido alternativo por Bruselas desde la Porte de Hal hasta el Museo Horta.
+- `src/data/freetours/bruges-historic-centre.json`: recorrido por Brujas desde Markt hasta Minnewater.
 
 ## Internacionalizacion
 
@@ -89,6 +95,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/layouts/BaseLayout.astro`: estructura HTML base, SEO, Open Graph, tema, header y footer.
 - `src/styles/global.css`: tokens globales, resets, utilidades y estilos compartidos.
 - `src/styles/app-shell.css`: acabado visual, carga percibida y adaptación móvil de la zona de aplicación.
+- `src/styles/freetour-player.css`: presentación responsive, estados y controles accesibles del reproductor de narraciones.
 - `src/styles/pwa-status.css`: estilos especificos del estado de conexion PWA.
 - `src/utils/paths.ts`: helpers para construir rutas y assets compatibles con `base`.
 
@@ -130,6 +137,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/components/app/TripAiPromptWizardResult.astro`: resultado del asistente de prompts.
 - `src/components/app/TripPoisAiPromptBody.astro`: contenido del prompt de IA para POIs.
 - `src/components/app/TripPoisAiPromptWizard.astro`: asistente de prompts para POIs.
+- `src/components/app/FreetourFormFields.astro`: selector reutilizable para asignar un freetour a un viaje.
 
 ## Componentes de pagina
 
@@ -155,6 +163,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/components/pages/TripPoisPage.astro`: puntos de interes del viaje.
 - `src/components/pages/TripPoisAiPromptPage.astro`: prompt IA para POIs.
 - `src/components/pages/TripAiPromptPage.astro`: prompt IA para itinerarios.
+- `src/components/pages/TripFreetourPage.astro`: vista unificada de mapa, recorrido, detalle, indicaciones y reproduccion del freetour asignado.
 - `src/components/pages/PlanCreatePage.astro`: creacion de planes.
 - `src/components/pages/PlanEditPage.astro`: edicion de planes.
 - `src/components/pages/PlanPage.astro`: detalle de plan.
@@ -206,6 +215,8 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/lib/app/trip-pois-ai-prompt-builder.ts`: constructor de prompt IA para POIs.
 - `src/lib/app/trip-pois-ai-prompt-wizard.ts`: estado y pasos del asistente de POIs.
 - `src/lib/app/poi.ts`: helpers generales de puntos de interes.
+- `src/lib/app/freetours.ts`: registro, tipos y localizacion de los JSON de freetours.
+- `src/lib/app/trip-freetours.ts`: normalizacion de asignaciones múltiples y compatibilidad con campos antiguos de freetour.
 
 ## Firebase y persistencia
 
@@ -248,6 +259,11 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/scripts/pages/what-to-do.ts`: carga autenticada, geolocalizacion y suscripciones de la vista Que hacer.
 - `src/scripts/pages/what-to-do-render.ts`: render seguro y completo de los cinco planes mas cercanos.
 - `src/scripts/pages/what-to-do-card.ts`: tarjeta detallada reutilizable de cada candidato cercano.
+- `src/scripts/pages/trip-freetour.ts`: carga el freetour asignado y gestiona detalles, indicaciones, enfoque en mapa y texto a voz.
+- `src/scripts/pages/freetour-place-render.ts`: render seguro de cada parada y de su reproductor integrado.
+- `src/scripts/pages/freetour-speech-player.ts`: reproducción, pausa, búsqueda y velocidad de la narración mediante síntesis de voz.
+- `src/scripts/pages/freetour-speech-player-view.ts`: sincroniza estados, progreso, tiempos y etiquetas accesibles del reproductor.
+- `src/scripts/maps/freetour.ts`: dibuja marcadores numerados, la linea del recorrido y centra paradas sobre Leaflet.
 - `src/scripts/pages/dashboard-trip-card.ts`: render compartido de tarjetas de viaje y sus tooltips de estado y jerarquia.
 - `src/scripts/maps/*.ts`: integracion de Leaflet, Google Maps, capas, marcadores, visibilidad, geolocalizacion, POIs y controles moviles.
 - `src/scripts/pwa/register-service-worker.ts`: registro del service worker.
@@ -275,6 +291,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `tests/ios-input-zoom.test.mjs`: prevencion de zoom automatico en iOS.
 - `tests/offline-plan-writes.test.mjs`: escrituras offline de planes.
 - `tests/poi-smoke.test.mjs`: comprobaciones basicas de POIs.
+- `tests/freetours.test.mjs`: valida esquema, idiomas, extension narrativa, orden, coordenadas e integracion de los freetours.
 
 ## Archivos generados o locales
 
