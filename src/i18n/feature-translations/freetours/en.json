@@ -7,6 +7,7 @@
   "freetours.breadcrumb": "Freetour",
   "freetours.navLabel": "Freetour",
   "freetours.mapTitle": "Route map",
+  "freetours.introductionTitle": "Introduction to the city and route",
   "freetours.mapLabel": "Map showing the ordered freetour stops",
   "freetours.routeTitle": "Recommended route",
   "freetours.stopCount": "{count} stops",

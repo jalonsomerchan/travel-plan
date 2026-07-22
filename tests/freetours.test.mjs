@@ -42,6 +42,18 @@ describe('freetours', () => {
       assertLocalizedText(guide.city, locales, `${file}.city`);
       assertLocalizedText(guide.title, locales, `${file}.title`);
       assertLocalizedText(guide.summary, locales, `${file}.summary`);
+      assertLocalizedText(guide.introduction, locales, `${file}.introduction`);
+      locales.forEach((locale) => {
+        const wordCount = guide.introduction[locale].trim().split(/\s+/).length;
+        assert.ok(
+          wordCount >= 450,
+          `${file}.introduction.${locale} should contain at least 450 words`
+        );
+        assert.ok(
+          wordCount <= 650,
+          `${file}.introduction.${locale} should contain no more than 650 words`
+        );
+      });
       assert.ok(Number.isFinite(guide.center?.latitude));
       assert.ok(Number.isFinite(guide.center?.longitude));
       assert.ok(Array.isArray(guide.sources) && guide.sources.length > 0);
@@ -85,6 +97,7 @@ describe('freetours', () => {
     const page = readText('src/components/pages/TripFreetourPage.astro');
     const script = readText('src/scripts/pages/trip-freetour.ts');
     const placeRenderer = readText('src/scripts/pages/freetour-place-render.ts');
+    const playerRenderer = readText('src/scripts/pages/freetour-player-render.ts');
     const player = readText('src/scripts/pages/freetour-speech-player.ts');
     const playerStyles = readText('src/styles/freetour-player.css');
     const map = readText('src/scripts/maps/freetour.ts');
@@ -103,16 +116,21 @@ describe('freetours', () => {
     assert.match(page, /data-freetour-map/);
     assert.match(page, /data-freetour-places/);
     assert.match(page, /data-freetour-switcher/);
+    assert.match(page, /data-freetour-introduction/);
+    assert.match(page, /data-freetour-introduction-player/);
     assert.match(script, /trip\.freetourIds/);
     assert.match(script, /assignedFreetours/);
     assert.match(map, /L\.polyline/);
     assert.match(map, /focusPlace/);
     assert.match(script, /mountFreetourSpeechPlayers/);
+    assert.match(script, /freetour\.introduction/);
+    assert.match(script, /tracks: \[introductionTrack, \.\.\.freetour\.places\]/);
     assert.match(placeRenderer, /data-freetour-view-map/);
     assert.match(placeRenderer, /getGoogleMapsDirectionsUrl/);
-    assert.match(placeRenderer, /data-freetour-player-toggle/);
-    assert.match(placeRenderer, /data-freetour-player-progress/);
-    assert.match(placeRenderer, /data-freetour-player-speed/);
+    assert.match(placeRenderer, /renderFreetourPlayer/);
+    assert.match(playerRenderer, /data-freetour-player-toggle/);
+    assert.match(playerRenderer, /data-freetour-player-progress/);
+    assert.match(playerRenderer, /data-freetour-player-speed/);
     assert.doesNotMatch(placeRenderer, /data-freetour-stop/);
     assert.match(player, /speechSynthesis\.pause/);
     assert.match(player, /speechSynthesis\.resume/);

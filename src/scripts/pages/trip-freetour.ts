@@ -6,6 +6,7 @@ import { createSubscriptionScope } from '../../lib/firebase/subscription-scope';
 import { subscribeTrip } from '../../lib/firebase/trips';
 import { renderFreetourMap } from '../maps/freetour';
 import { renderFreetourPlace } from './freetour-place-render';
+import { renderFreetourPlayer } from './freetour-player-render';
 import { mountFreetourSpeechPlayers } from './freetour-speech-player';
 import {
   ensureFirebaseReady,
@@ -43,6 +44,10 @@ export function mountTripFreetourPage({ locale }: { locale: Locale }) {
   const unavailable = document.querySelector<HTMLElement>('[data-freetour-unavailable]');
   const title = document.querySelector<HTMLElement>('[data-freetour-title]');
   const summary = document.querySelector<HTMLElement>('[data-freetour-summary]');
+  const introduction = document.querySelector<HTMLElement>('[data-freetour-introduction]');
+  const introductionPlayer = document.querySelector<HTMLElement>(
+    '[data-freetour-introduction-player]'
+  );
   const count = document.querySelector<HTMLElement>('[data-freetour-count]');
   const switcher = document.querySelector<HTMLElement>('[data-freetour-switcher]');
   const select = document.querySelector<HTMLSelectElement>('[data-freetour-select]');
@@ -75,20 +80,35 @@ export function mountTripFreetourPage({ locale }: { locale: Locale }) {
 
   const renderFreetour = (freetour: Freetour) => {
     showState('content');
+    speechController?.remove();
     if (title) title.textContent = freetour.title;
     if (summary) summary.textContent = freetour.summary;
+    const introductionTrack = {
+      id: `freetour-introduction-${freetour.id}`,
+      title: t('freetours.introductionTitle'),
+      audioGuide: freetour.introduction,
+    };
+    if (introduction) introduction.textContent = freetour.introduction;
+    if (introductionPlayer) {
+      introductionPlayer.innerHTML = renderFreetourPlayer({
+        id: introductionTrack.id,
+        title: introductionTrack.title,
+        locale,
+      });
+    }
     if (count)
       count.textContent = interpolate(t('freetours.stopCount'), { count: freetour.places.length });
     if (select) select.value = freetour.id;
-    speechController?.remove();
     if (places) {
       places.innerHTML = freetour.places
         .map((place) => renderFreetourPlace(place, locale))
         .join('');
+    }
+    if (content) {
       speechController = mountFreetourSpeechPlayers({
-        container: places,
+        container: content,
         locale,
-        places: freetour.places,
+        tracks: [introductionTrack, ...freetour.places],
         onStatus: (message) => {
           if (status) status.textContent = message;
         },

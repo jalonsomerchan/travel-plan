@@ -5,6 +5,7 @@ Los freetours son recorridos estáticos y revisables incluidos en la aplicación
 La vista del viaje presenta en una sola página:
 
 - un selector para alternar entre los freetours asignados cuando hay más de uno;
+- una introducción extensa y narrable sobre la ciudad y el enfoque del recorrido, independiente de las paradas;
 - un mapa con las paradas numeradas y la línea del recorrido;
 - el listado en el orden recomendado;
 - la descripción y el texto completo de cada parada;
@@ -24,6 +25,7 @@ Cada JSON debe mantener esta estructura:
   "countryCode": "XX",
   "title": { "es": "Título", "en": "Title" },
   "summary": { "es": "Resumen", "en": "Summary" },
+  "introduction": { "es": "Introducción extensa", "en": "Extensive introduction" },
   "center": { "latitude": 0, "longitude": 0 },
   "places": [
     {
@@ -39,7 +41,7 @@ Cada JSON debe mantener esta estructura:
 }
 ```
 
-Las claves localizadas deben existir para todos los idiomas configurados en `src/config/site.ts`. El orden del array `places` y el campo `order` deben coincidir y formar un recorrido razonable a pie. Después de añadir el archivo hay que registrarlo en `src/lib/app/freetours.ts`.
+Las claves localizadas deben existir para todos los idiomas configurados en `src/config/site.ts`. `introduction` presenta la ciudad y el enfoque específico del recorrido, pero no es una parada: no lleva orden, coordenadas, descripción ni acciones de mapa. El orden del array `places` y el campo `order` deben coincidir y formar un recorrido razonable a pie. Después de añadir el archivo hay que registrarlo en `src/lib/app/freetours.ts`.
 
 ## Prompt para generar un freetour
 
@@ -57,6 +59,7 @@ Devuelve exclusivamente un único objeto JSON válido, sin Markdown, comentarios
   "countryCode": "código ISO 3166-1 alfa-2",
   "title": { "es": "título atractivo", "en": "appealing title" },
   "summary": { "es": "resumen de una frase", "en": "one-sentence summary" },
+  "introduction": { "es": "introducción extensa lista para narrar", "en": "extensive narration-ready introduction" },
   "center": { "latitude": número, "longitude": número },
   "places": [
     {
@@ -77,6 +80,8 @@ Requisitos de contenido:
 - Ordena places según ese recorrido. order debe empezar en 1, ser consecutivo y coincidir con la posición del lugar en el array.
 - Verifica las coordenadas de cada parada. latitude debe estar entre -90 y 90 y longitude entre -180 y 180.
 - Escribe title, summary, description y audioGuide completos tanto en español como en inglés; no traduzcas nombres propios que deban conservarse.
+- Escribe introduction en español e inglés, con entre 450 y 650 palabras por idioma. Debe presentar la historia, el carácter y las contradicciones de la ciudad; explicar el hilo conductor, alcance y orden general de este freetour; y ofrecer consejos útiles para recorrerlo y escucharlo con seguridad.
+- introduction es una narración independiente previa al recorrido: no debe asociarse a ningún lugar, no debe tener coordenadas ni order y no debe duplicarse como primera parada de places.
 - Cada description debe tener una o dos frases útiles que permitan reconocer el lugar y entender por qué merece una parada.
 - Cada audioGuide debe tener entre 300 y 450 palabras por idioma y estar listo para leer o reproducir mediante síntesis de voz.
 - Escribe cada audioGuide como lo contaría un buen guía de freetour: tono cercano, ágil y entretenido; habla directamente a quien está frente al lugar; invítale a observar detalles concretos; combina contexto histórico, personajes, función del edificio o espacio, curiosidades verificadas y una conclusión que explique su relevancia.

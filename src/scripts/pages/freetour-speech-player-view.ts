@@ -1,5 +1,5 @@
 import type { Locale } from '../../config/site';
-import type { FreetourPlace } from '../../lib/app/freetours';
+import type { FreetourNarration } from '../../lib/app/freetours';
 import { getPageTranslator } from './shared';
 
 export type FreetourPlayerState = 'idle' | 'playing' | 'paused' | 'finished' | 'unsupported';
@@ -26,7 +26,7 @@ export function createFreetourPlayerView(locale: Locale) {
   const t = getPageTranslator(locale);
 
   return {
-    setState(root: HTMLElement, place: FreetourPlace, state: FreetourPlayerState) {
+    setState(root: HTMLElement, track: FreetourNarration, state: FreetourPlayerState) {
       const toggle = root.querySelector<HTMLButtonElement>('[data-freetour-player-toggle]');
       const status = root.querySelector<HTMLElement>('[data-freetour-player-status]');
       const statusKey = {
@@ -45,15 +45,15 @@ export function createFreetourPlayerView(locale: Locale) {
           'aria-label',
           interpolate(
             t(state === 'playing' ? 'freetours.player.pauseLabel' : 'freetours.player.playLabel'),
-            { title: place.title }
+            { title: track.title }
           )
         );
       }
     },
-    syncProgress(root: HTMLElement, place: FreetourPlace, position: number) {
-      const safePosition = Math.max(0, Math.min(place.audioGuide.length, position));
-      const ratio = place.audioGuide.length ? safePosition / place.audioGuide.length : 0;
-      const duration = getEstimatedDuration(place.audioGuide, Number(root.dataset.rate || 1));
+    syncProgress(root: HTMLElement, track: FreetourNarration, position: number) {
+      const safePosition = Math.max(0, Math.min(track.audioGuide.length, position));
+      const ratio = track.audioGuide.length ? safePosition / track.audioGuide.length : 0;
+      const duration = getEstimatedDuration(track.audioGuide, Number(root.dataset.rate || 1));
       const elapsedText = formatTime(duration * ratio);
       const durationText = formatTime(duration);
       const range = root.querySelector<HTMLInputElement>('[data-freetour-player-progress]');

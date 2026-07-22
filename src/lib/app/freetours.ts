@@ -4,12 +4,15 @@ import brusselsHistoricCentre from '../../data/freetours/brussels-historic-centr
 import brusselsMarollesArtNouveau from '../../data/freetours/brussels-marolles-art-nouveau.json';
 import brugesHistoricCentre from '../../data/freetours/bruges-historic-centre.json';
 
-export interface FreetourPlace {
+export interface FreetourNarration {
   id: string;
-  order: number;
   title: string;
-  description: string;
   audioGuide: string;
+}
+
+export interface FreetourPlace extends FreetourNarration {
+  order: number;
+  description: string;
   coordinates: {
     latitude: number;
     longitude: number;
@@ -23,6 +26,7 @@ export interface Freetour {
   countryCode: string;
   title: string;
   summary: string;
+  introduction: string;
   center: {
     latitude: number;
     longitude: number;
@@ -40,6 +44,7 @@ interface FreetourSource {
   countryCode: string;
   title: LocalizedText;
   summary: LocalizedText;
+  introduction: LocalizedText;
   center: Freetour['center'];
   places: Array<{
     id: string;
@@ -71,6 +76,7 @@ function localizeFreetour(source: FreetourSource, locale: Locale): Freetour {
     countryCode: source.countryCode,
     title: getLocalizedText(source.title, locale),
     summary: getLocalizedText(source.summary, locale),
+    introduction: getLocalizedText(source.introduction, locale),
     center: source.center,
     places: [...source.places]
       .sort((left, right) => left.order - right.order)

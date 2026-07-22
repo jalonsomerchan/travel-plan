@@ -2,6 +2,7 @@ import type { Locale } from '../../config/site';
 import { escapeHtml } from '../../lib/app/dom';
 import type { FreetourPlace } from '../../lib/app/freetours';
 import { getGoogleMapsDirectionsUrl } from '../../lib/app/location-links';
+import { renderFreetourPlayer } from './freetour-player-render';
 import { getPageTranslator } from './shared';
 
 function interpolate(template: string, values: Record<string, string | number>) {
@@ -11,21 +12,9 @@ function interpolate(template: string, values: Record<string, string | number>) 
   );
 }
 
-function renderPlayIcon() {
-  return `
-    <svg aria-hidden="true" class="freetour-player__icon freetour-player__icon--play" viewBox="0 0 24 24">
-      <path d="M8.25 5.5v13l10-6.5-10-6.5Z" fill="currentColor" />
-    </svg>
-    <svg aria-hidden="true" class="freetour-player__icon freetour-player__icon--pause" viewBox="0 0 24 24">
-      <path d="M7.25 5.5h3.5v13h-3.5v-13Zm6 0h3.5v13h-3.5v-13Z" fill="currentColor" />
-    </svg>`;
-}
-
 export function renderFreetourPlace(place: FreetourPlace, locale: Locale) {
   const t = getPageTranslator(locale);
   const directionsLabel = interpolate(t('freetours.directionsLabel'), { title: place.title });
-  const playLabel = interpolate(t('freetours.player.playLabel'), { title: place.title });
-  const seekLabel = interpolate(t('freetours.player.seekLabel'), { title: place.title });
   const directionsUrl = getGoogleMapsDirectionsUrl(
     place.coordinates.latitude,
     place.coordinates.longitude
@@ -46,28 +35,7 @@ export function renderFreetourPlace(place: FreetourPlace, locale: Locale) {
         </div>
         <h4 class="mt-6 text-xs font-black uppercase tracking-[0.14em] text-[var(--color-text-soft)]">${escapeHtml(t('freetours.narration'))}</h4>
         <p class="mt-3 whitespace-pre-line text-sm leading-7 text-[var(--color-text-muted)]">${escapeHtml(place.audioGuide)}</p>
-        <section class="freetour-player" data-freetour-player="${escapeHtml(place.id)}" data-state="idle">
-          <div class="freetour-player__header">
-            <div>
-              <p class="freetour-player__title">${escapeHtml(t('freetours.player.title'))}</p>
-              <p aria-live="polite" class="freetour-player__status" data-freetour-player-status>${escapeHtml(t('freetours.player.ready'))}</p>
-            </div>
-            <button aria-label="${escapeHtml(t('freetours.player.speedLabel').replace('{speed}', '1'))}" class="freetour-player__speed" data-freetour-player-speed title="${escapeHtml(t('freetours.player.speedHelp'))}" type="button">1×</button>
-          </div>
-          <div class="freetour-player__controls">
-            <button aria-label="${escapeHtml(playLabel)}" aria-pressed="false" class="freetour-player__toggle" data-freetour-player-toggle="${escapeHtml(place.id)}" type="button">
-              ${renderPlayIcon()}
-            </button>
-            <div class="freetour-player__timeline">
-              <label class="sr-only" for="freetour-progress-${escapeHtml(place.id)}">${escapeHtml(seekLabel)}</label>
-              <input aria-valuetext="0:00" class="freetour-player__range" data-freetour-player-progress id="freetour-progress-${escapeHtml(place.id)}" max="1000" min="0" step="1" type="range" value="0" />
-              <div aria-hidden="true" class="freetour-player__times">
-                <span data-freetour-player-elapsed>0:00</span>
-                <span data-freetour-player-duration>--:--</span>
-              </div>
-            </div>
-          </div>
-        </section>
+        ${renderFreetourPlayer({ id: place.id, title: place.title, locale })}
       </div>
     </details>`;
 }

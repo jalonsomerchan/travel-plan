@@ -261,6 +261,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/scripts/pages/what-to-do-card.ts`: tarjeta detallada reutilizable de cada candidato cercano.
 - `src/scripts/pages/trip-freetour.ts`: carga el freetour asignado y gestiona detalles, indicaciones, enfoque en mapa y texto a voz.
 - `src/scripts/pages/freetour-place-render.ts`: render seguro de cada parada y de su reproductor integrado.
+- `src/scripts/pages/freetour-player-render.ts`: markup accesible y reutilizable del reproductor para introducciones y paradas.
 - `src/scripts/pages/freetour-speech-player.ts`: reproducción, pausa, búsqueda y velocidad de la narración mediante síntesis de voz.
 - `src/scripts/pages/freetour-speech-player-view.ts`: sincroniza estados, progreso, tiempos y etiquetas accesibles del reproductor.
 - `src/scripts/maps/freetour.ts`: dibuja marcadores numerados, la linea del recorrido y centra paradas sobre Leaflet.
