@@ -118,6 +118,7 @@ describe('freetours', () => {
     assert.match(page, /data-freetour-switcher/);
     assert.match(page, /data-freetour-introduction/);
     assert.match(page, /data-freetour-introduction-player/);
+    assert.match(page, /<details[\s\S]*data-freetour-introduction/);
     assert.match(script, /trip\.freetourIds/);
     assert.match(script, /assignedFreetours/);
     assert.match(map, /L\.polyline/);

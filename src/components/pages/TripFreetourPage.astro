@@ -85,14 +85,22 @@ const serializedFreetours = JSON.stringify(getFreetours(locale)).replace(/</g, '
           <span class="status-pill" data-freetour-count data-tone="primary"></span>
         </div>
 
-        <section class="mt-8 border-t border-[var(--color-border)] pt-8" aria-labelledby="freetour-introduction-title">
-          <h3 class="text-2xl font-black text-[var(--color-text)]" id="freetour-introduction-title">
-            {t('freetours.introductionTitle')}
-          </h3>
-          <div class="mt-5 rounded-[var(--radius-lg)] bg-[var(--color-surface-soft)] p-5 md:p-6">
-            <p class="whitespace-pre-line text-sm leading-7 text-[var(--color-text-muted)]" data-freetour-introduction></p>
-            <div data-freetour-introduction-player></div>
-          </div>
+        <section class="mt-8 border-t border-[var(--color-border)] pt-8">
+          <details
+            class="group overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)]"
+            open
+          >
+            <summary class="flex min-h-16 cursor-pointer list-none items-center gap-3 px-5 py-4 transition hover:bg-[var(--color-surface-raised)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-primary)]">
+              <h3 class="min-w-0 flex-1 text-xl font-black text-[var(--color-text)]">
+                {t('freetours.introductionTitle')}
+              </h3>
+              <span class="text-xl text-[var(--color-text-soft)] transition group-open:rotate-180" aria-hidden="true">⌄</span>
+            </summary>
+            <div class="border-t border-[var(--color-border)] p-5 md:p-6">
+              <p class="whitespace-pre-line text-sm leading-7 text-[var(--color-text-muted)]" data-freetour-introduction></p>
+              <div data-freetour-introduction-player></div>
+            </div>
+          </details>
         </section>
 
         <section class="mt-6" aria-labelledby="freetour-map-title">
