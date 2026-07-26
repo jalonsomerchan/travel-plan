@@ -3,6 +3,7 @@ import amsterdamCanalsAndFreedom from '../../data/freetours/amsterdam-canals-and
 import brusselsHistoricCentre from '../../data/freetours/brussels-historic-centre.json';
 import brusselsMarollesArtNouveau from '../../data/freetours/brussels-marolles-art-nouveau.json';
 import brugesHistoricCentre from '../../data/freetours/bruges-historic-centre.json';
+import ghentHistoricCentre from '../../data/freetours/ghent-historic-centre.json';
 
 export interface FreetourNarration {
   id: string;
@@ -62,6 +63,7 @@ const freetourSources: FreetourSource[] = [
   brusselsHistoricCentre,
   brusselsMarollesArtNouveau,
   amsterdamCanalsAndFreedom,
+  ghentHistoricCentre,
 ];
 
 function getLocalizedText(value: LocalizedText, locale: Locale) {
