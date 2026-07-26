@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   ASTRO_SITE: ${{ vars.ASTRO_SITE }}
@@ -24,8 +24,29 @@ jobs:
     name: Test and build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout PR branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+
+      - name: Write Ghent freetour word-count report
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const guide = JSON.parse(readFileSync('src/data/freetours/ghent-historic-centre.json', 'utf8'));
+          const count = (value) => value.trim().split(/\s+/).length;
+          const lines = [];
+          for (const locale of ['es', 'en']) lines.push(`introduction.${locale}: ${count(guide.introduction[locale])}`);
+          for (const place of guide.places) {
+            for (const locale of ['es', 'en']) lines.push(`${place.id}.${locale}: ${count(place.audioGuide[locale])}`);
+          }
+          writeFileSync('ghent-counts.txt', `${lines.join('\n')}\n`);
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ghent-counts.txt
+          git commit -m "Añade informe temporal de longitudes" || exit 0
+          git push origin HEAD:${{ github.head_ref }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -35,18 +56,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Report Ghent freetour word counts
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync } from 'node:fs';
-          const guide = JSON.parse(readFileSync('src/data/freetours/ghent-historic-centre.json', 'utf8'));
-          const count = (value) => value.trim().split(/\s+/).length;
-          for (const locale of ['es', 'en']) console.log(`introduction.${locale}: ${count(guide.introduction[locale])}`);
-          for (const place of guide.places) {
-            for (const locale of ['es', 'en']) console.log(`${place.id}.${locale}: ${count(place.audioGuide[locale])}`);
-          }
-          NODE
 
       - name: Run tests
         run: npm test
