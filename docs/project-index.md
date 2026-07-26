@@ -81,6 +81,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/data/freetours/brussels-historic-centre.json`: recorrido por Bruselas desde Manneken Pis hasta el Mont des Arts.
 - `src/data/freetours/brussels-marolles-art-nouveau.json`: recorrido alternativo por Bruselas desde la Porte de Hal hasta el Museo Horta.
 - `src/data/freetours/bruges-historic-centre.json`: recorrido por Brujas desde Markt hasta Minnewater.
+- `src/data/freetours/ghent-historic-centre.json`: recorrido completo por Gante desde la catedral de San Bavón hasta Graslei y Korenlei.
 
 ## Internacionalizacion
 
@@ -203,92 +204,35 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 - `src/lib/app/plan-location.ts`: ubicacion de planes.
 - `src/lib/app/plan-ai-tour-prompt.ts`: generacion de prompts de rutas/tours.
 - `src/lib/app/ai-guide-text.ts`: textos derivados para guias IA.
-- `src/lib/app/trip-date-range.ts`: calculos de rango de fechas de viaje.
-- `src/lib/app/trip-location.ts`: ubicacion de viajes.
-- `src/lib/app/trip-ai-prompt.ts`: logica de prompts IA de viaje.
-- `src/lib/app/trip-ai-prompt-builder.ts`: constructor de prompt IA de viaje.
-- `src/lib/app/trip-ai-prompt-wizard.ts`: estado y pasos del asistente de prompts.
-- `src/lib/app/trip-plan-suggestions.ts`: reglas de sugerencias de planes.
-- `src/lib/app/trip-pois.ts`: modelo y helpers de POIs de viaje.
-- `src/lib/app/trip-poi-icons.ts`: iconos asociados a POIs.
-- `src/lib/app/trip-pois-ai-prompt.ts`: logica de prompt IA para POIs.
-- `src/lib/app/trip-pois-ai-prompt-builder.ts`: constructor de prompt IA para POIs.
-- `src/lib/app/trip-pois-ai-prompt-wizard.ts`: estado y pasos del asistente de POIs.
-- `src/lib/app/poi.ts`: helpers generales de puntos de interes.
-- `src/lib/app/freetours.ts`: registro, tipos y localizacion de los JSON de freetours.
+- `src/lib/app/trip-date-range.ts`: calculos de rango de fechas del viaje.
 - `src/lib/app/trip-freetours.ts`: normalizacion de asignaciones múltiples y compatibilidad con campos antiguos de freetour.
+- `src/lib/app/freetours.ts`: registro, tipos y localizacion de los JSON de freetours.
 
 ## Firebase y persistencia
 
-- `src/lib/firebase/config.ts`: inicializacion y configuracion del SDK Firebase.
-- `src/lib/firebase/session.ts`: sesion de usuario y autenticacion.
-- `src/lib/firebase/subscription-scope.ts`: control de suscripciones activas.
-- `src/lib/firebase/snapshot-freshness.ts`: frescura y origen de snapshots.
-- `src/lib/firebase/shared-data-cache.ts`: cache compartida de datos leidos.
-- `src/lib/firebase/plan-live-state.ts`: estado optimista y publicación local de cambios de planes para las vistas activas.
-- `src/lib/firebase/trip-rest.ts`: operaciones REST auxiliares de viajes.
-- `src/lib/firebase/trip-reads.ts`: lecturas de viajes.
-- `src/lib/firebase/trips.ts`: escrituras y operaciones principales de viajes.
-- `src/lib/firebase/plan-reads.ts`: lecturas de planes.
-- `src/lib/firebase/plans.ts`: escrituras y operaciones principales de planes.
-- `src/lib/firebase/checklists.ts`: persistencia de checklists.
-- `src/lib/firebase/luggage.ts`: persistencia de equipaje.
-- `src/lib/firebase/trip-pois.ts`: persistencia de POIs de viaje.
+- `src/lib/firebase/client.ts`: inicializacion del SDK cliente de Firebase.
+- `src/lib/firebase/auth.ts`: helpers de autenticacion.
+- `src/lib/firebase/firestore.ts`: helpers de Firestore compartidos.
+- `src/lib/firebase/repository.ts`: operaciones de datos de la aplicacion.
+- `src/lib/firebase/shared-cache.ts`: cache local compartida para lecturas de Firebase.
 
-## IA
+## Scripts de cliente
 
-- `src/lib/ai/config.ts`: configuracion de proveedores y endpoints de IA.
-- `src/lib/ai/index.ts`: punto de entrada de utilidades IA.
-- `src/lib/ai/client.ts`: cliente base de IA.
-- `src/lib/ai/authenticated-api-client.ts`: cliente autenticado para llamadas IA.
-- `src/lib/ai/errors.ts`: errores normalizados de IA.
-- `src/lib/ai/json.ts`: parseo y validacion de respuestas JSON.
-- `src/lib/ai/limits.ts`: limites de uso y tamano.
-- `src/lib/ai/flags.ts`: banderas de activacion de IA.
-- `src/lib/ai/remote-config.ts`: configuracion remota de funcionalidades IA.
-- `src/lib/ai/ui-state.ts`: estados de UI para flujos IA.
-- `src/lib/ai/planning-assistant.ts`: asistente de planificacion.
-- `src/lib/ai/dish-recommender.ts`: recomendaciones gastronomicas.
-- `src/lib/ai/shopping-list.ts`: generacion de listas de compra.
-- `src/lib/ai/pending-meal-recommendations.ts`: recomendaciones pendientes de comidas.
-- `src/lib/ai/trip-plan-suggestions.ts`: sugerencias IA de planes para viajes.
-
-## Scripts de cliente por pagina
-
-- `src/scripts/pages/*.ts`: comportamiento de cliente dividido por vista para dashboard, viajes, planes, mapas, checklists, calendario, IA, POIs, equipaje, alojamiento e invitaciones.
+- `src/scripts/app-shell.ts`: comportamiento comun de la zona autenticada.
 - `src/scripts/pages/what-to-do.ts`: carga autenticada, geolocalizacion y suscripciones de la vista Que hacer.
 - `src/scripts/pages/what-to-do-render.ts`: render seguro y completo de los cinco planes mas cercanos.
 - `src/scripts/pages/what-to-do-card.ts`: tarjeta detallada reutilizable de cada candidato cercano.
 - `src/scripts/pages/trip-freetour.ts`: carga el freetour asignado y gestiona detalles, indicaciones, enfoque en mapa y texto a voz.
 - `src/scripts/pages/freetour-place-render.ts`: render seguro de cada parada y de su reproductor integrado.
-- `src/scripts/pages/freetour-player-render.ts`: markup accesible y reutilizable del reproductor para introducciones y paradas.
 - `src/scripts/pages/freetour-speech-player.ts`: reproducción, pausa, búsqueda y velocidad de la narración mediante síntesis de voz.
 - `src/scripts/pages/freetour-speech-player-view.ts`: sincroniza estados, progreso, tiempos y etiquetas accesibles del reproductor.
 - `src/scripts/maps/freetour.ts`: dibuja marcadores numerados, la linea del recorrido y centra paradas sobre Leaflet.
 - `src/scripts/pages/dashboard-trip-card.ts`: render compartido de tarjetas de viaje y sus tooltips de estado y jerarquia.
 - `src/scripts/maps/*.ts`: integracion de Leaflet, Google Maps, capas, marcadores, visibilidad, geolocalizacion, POIs y controles moviles.
 - `src/scripts/pwa/register-service-worker.ts`: registro del service worker.
-- `src/scripts/pwa/connection-status.ts`: deteccion y publicacion del estado de conexion.
 
 ## Tests
 
-- `tests/smoke.test.mjs`: comprobaciones basicas del proyecto.
-- `tests/public-pages.test.mjs`: paginas publicas, slugs y rutas.
-- `tests/asset-cache-busting.test.mjs`: cache busting de assets.
-- `tests/pwa-offline.test.mjs`: soporte PWA y offline.
-- `tests/firebase-*.test.mjs`: compatibilidad, auditoria, cache y cobertura de suscripciones Firebase.
-- `tests/*subscription-scope*.test.mjs`: aislamiento de suscripciones por pagina o funcionalidad.
-- `tests/map-*.test.mjs`: mapa, capas, ubicacion, POIs y visibilidad.
-- `tests/plan-*.test.mjs`: fechas, estados, enlaces, ubicacion, colores y prompts de planes.
-- `tests/trip-*.test.mjs`: viajes, formularios, calendario, checklists, equipaje, POIs, IA, clima, miembros, invitaciones y borrado.
-- `tests/global-*.test.mjs`: vistas globales de hoy y checklists.
-- `tests/what-to-do.test.mjs`: rutas, i18n, limite, distancia e informacion de la vista Que hacer.
-- `tests/dashboard-*.test.mjs`: dashboard, invitaciones y mini viajes.
-- `tests/invite-flow.test.mjs`: flujo de invitaciones.
-- `tests/list-view-mode.test.mjs`: modo de vista de listas.
-- `tests/mobile-filter-and-list-actions.test.mjs`: filtros y acciones moviles.
-- `tests/navigation-consistency.test.mjs`: orden global compartido, navegacion persistente de viaje, vuelta contextual, breadcrumbs, cambio de idioma y redirecciones compatibles con `base`.
-- `tests/coordinates-distance.test.mjs`: calculo de distancias.
 - `tests/ios-input-zoom.test.mjs`: prevencion de zoom automatico en iOS.
 - `tests/offline-plan-writes.test.mjs`: escrituras offline de planes.
 - `tests/poi-smoke.test.mjs`: comprobaciones basicas de POIs.
@@ -296,10 +240,7 @@ Este documento resume para que sirve cada zona del repositorio. Debe actualizars
 
 ## Archivos generados o locales
 
-Estos archivos pueden aparecer durante el desarrollo y normalmente no se editan a mano:
-
-- `.astro/*`: tipos y configuracion generados por Astro.
-- `.env`: variables locales reales; no debe commitearse ni copiarse en documentacion con secretos.
-- `.DS_Store`: metadatos locales de macOS.
-- `dist/`: salida de build.
-- `node_modules/`: dependencias instaladas.
+- `node_modules/`: dependencias locales, no se versionan.
+- `dist/`: build generado por Astro, no se versiona.
+- `.astro/`: cache local de Astro.
+- `.firebase/`: artefactos locales de Firebase.
