@@ -15,6 +15,10 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 const dashboardUrl = getLocalizedPath('/app/', locale);
 const serializedFreetours = JSON.stringify(getFreetours(locale)).replace(/</g, '\\u003c');
+const introductionHint =
+  locale === 'es'
+    ? 'Contexto del recorrido y audioguía de bienvenida'
+    : 'Tour context and welcome audio guide';
 ---
 
 <BaseLayout
@@ -86,17 +90,20 @@ const serializedFreetours = JSON.stringify(getFreetours(locale)).replace(/</g, '
         </div>
 
         <section class="mt-8 border-t border-[var(--color-border)] pt-8">
-          <details
-            class="group overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)]"
-            open
-          >
-            <summary class="flex min-h-16 cursor-pointer list-none items-center gap-3 px-5 py-4 transition hover:bg-[var(--color-surface-raised)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-primary)]">
-              <h3 class="min-w-0 flex-1 text-xl font-black text-[var(--color-text)]">
-                {t('freetours.introductionTitle')}
-              </h3>
-              <span class="text-xl text-[var(--color-text-soft)] transition group-open:rotate-180" aria-hidden="true">⌄</span>
+          <details class="freetour-introduction" data-freetour-introduction-details>
+            <summary>
+              <span class="freetour-introduction__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M6.25 5.5h9.5A2.25 2.25 0 0 1 18 7.75v10.75H8.5a2.25 2.25 0 0 1-2.25-2.25V5.5Zm0 10.75A2.25 2.25 0 0 1 8.5 14h9.5M10 9h4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                </svg>
+              </span>
+              <span class="freetour-introduction__heading">
+                <h3>{t('freetours.introductionTitle')}</h3>
+                <span>{introductionHint}</span>
+              </span>
+              <span class="freetour-introduction__chevron" aria-hidden="true">⌄</span>
             </summary>
-            <div class="border-t border-[var(--color-border)] p-5 md:p-6">
+            <div class="freetour-introduction__content">
               <p class="whitespace-pre-line text-sm leading-7 text-[var(--color-text-muted)]" data-freetour-introduction></p>
               <div data-freetour-introduction-player></div>
             </div>
