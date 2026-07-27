@@ -5,6 +5,9 @@ import { getGoogleMapsDirectionsUrl } from '../../lib/app/location-links';
 import { renderFreetourPlayer } from './freetour-player-render';
 import { getPageTranslator } from './shared';
 
+const AUDIO_REPOSITORY_BASE =
+  'https://raw.githubusercontent.com/jalonsomerchan/travel-plan/main/public/audio/freetours';
+
 function interpolate(template: string, values: Record<string, string | number>) {
   return Object.entries(values).reduce(
     (text, [key, value]) => text.replaceAll(`{${key}}`, String(value)),
@@ -19,7 +22,7 @@ export function renderFreetourPlace(place: FreetourPlace, locale: Locale, freeto
     place.coordinates.latitude,
     place.coordinates.longitude
   );
-  const audioUrl = `${import.meta.env.BASE_URL}audio/freetours/${locale}/${freetourId}/${place.id}.mp3`;
+  const audioUrl = `${AUDIO_REPOSITORY_BASE}/${encodeURIComponent(locale)}/${encodeURIComponent(freetourId)}/${encodeURIComponent(place.id)}.mp3`;
 
   return `
     <details class="group overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)]" data-freetour-place="${escapeHtml(place.id)}">
