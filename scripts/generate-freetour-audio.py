@@ -9,6 +9,7 @@ SOURCE_DIR = Path("src/data/freetours")
 OUTPUT_ROOT = Path("public/audio/freetours")
 VOICES = {"es": "es-ES-AlvaroNeural", "en": "en-US-GuyNeural"}
 MAX_ATTEMPTS = 4
+REQUEST_DELAY_SECONDS = 0.8
 
 
 async def generate(text: str, target: Path, voice: str) -> None:
@@ -27,7 +28,7 @@ async def generate(text: str, target: Path, voice: str) -> None:
             if not temporary.exists() or temporary.stat().st_size <= 1024:
                 raise RuntimeError("The generated MP3 is empty or incomplete")
             temporary.replace(target)
-            await asyncio.sleep(0.8)
+            await asyncio.sleep(REQUEST_DELAY_SECONDS)
             return
         except Exception as error:
             temporary.unlink(missing_ok=True)
