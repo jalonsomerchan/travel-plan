@@ -85,7 +85,7 @@ describe('freetours', () => {
     });
   });
 
-  it('connects multiple assignment, persistence, navigation, map and speech playback', () => {
+  it('connects multiple assignment, persistence, navigation, map and audio playback', () => {
     const models = readText('src/lib/app/models.ts');
     const assignment = readText('src/lib/app/trip-freetours.ts');
     const trips = readText('src/lib/firebase/trips.ts');
@@ -101,6 +101,8 @@ describe('freetours', () => {
     const player = readText('src/scripts/pages/freetour-speech-player.ts');
     const playerStyles = readText('src/styles/freetour-player.css');
     const map = readText('src/scripts/maps/freetour.ts');
+    const introductionDetailsTag =
+      page.match(/<details[^>]*data-freetour-introduction-details[^>]*>/)?.[0] ?? '';
 
     assert.match(models, /freetourIds: string\[\]/);
     assert.match(assignment, /normalizeFreetourIds/);
@@ -118,7 +120,8 @@ describe('freetours', () => {
     assert.match(page, /data-freetour-switcher/);
     assert.match(page, /data-freetour-introduction/);
     assert.match(page, /data-freetour-introduction-player/);
-    assert.match(page, /<details[\s\S]*data-freetour-introduction/);
+    assert.ok(introductionDetailsTag, 'The introduction should use a details disclosure');
+    assert.doesNotMatch(introductionDetailsTag, /\sopen(?:\s|>)/);
     assert.match(script, /trip\.freetourIds/);
     assert.match(script, /assignedFreetours/);
     assert.match(map, /L\.polyline/);
@@ -135,6 +138,9 @@ describe('freetours', () => {
     assert.match(playerRenderer, /data-freetour-player-progress/);
     assert.match(playerRenderer, /data-freetour-player-speed/);
     assert.match(playerRenderer, /data-freetour-player-skip/);
+    assert.match(playerRenderer, /data-freetour-player-percent/);
+    assert.match(playerRenderer, /data-freetour-player-remaining/);
+    assert.match(playerRenderer, /data-freetour-player-retry/);
     assert.doesNotMatch(placeRenderer, /data-freetour-stop/);
     assert.match(player, /HTMLAudioElement/);
     assert.match(player, /audio\.play\(\)/);
@@ -146,7 +152,11 @@ describe('freetours', () => {
     assert.match(player, /ended/);
     assert.match(player, /pauseOthers/);
     assert.match(player, /playbackRates/);
+    assert.match(player, /retryAudio/);
     assert.doesNotMatch(player, /speechSynthesis/);
+    assert.match(playerStyles, /data-state='playing'/);
+    assert.match(playerStyles, /data-state='finished'/);
+    assert.match(playerStyles, /data-state='error'/);
     assert.match(playerStyles, /prefers-reduced-motion/);
   });
 });
