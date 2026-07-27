@@ -16,6 +16,9 @@ import {
   syncTripShell,
 } from './shared';
 
+const AUDIO_REPOSITORY_BASE =
+  'https://raw.githubusercontent.com/jalonsomerchan/travel-plan/main/public/audio/freetours';
+
 function readFreetours() {
   const source = document.querySelector<HTMLScriptElement>('[data-freetours]');
 
@@ -94,7 +97,7 @@ export function mountTripFreetourPage({ locale }: { locale: Locale }) {
         id: introductionTrack.id,
         title: introductionTrack.title,
         locale,
-        audioUrl: `${import.meta.env.BASE_URL}audio/freetours/${locale}/${freetour.id}/introduction.mp3`,
+        audioUrl: `${AUDIO_REPOSITORY_BASE}/${encodeURIComponent(locale)}/${encodeURIComponent(freetour.id)}/introduction.mp3`,
       });
     }
     if (count)
