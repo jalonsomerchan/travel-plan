@@ -1,6 +1,5 @@
 import type { Locale } from '../../config/site';
 import type { FreetourNarration } from '../../lib/app/freetours';
-import { createFreetourPlayerView, type FreetourPlayerState } from './freetour-speech-player-view';
 import { getPageTranslator } from './shared';
 
 interface PlayerOptions {
@@ -19,176 +18,199 @@ function interpolate(template: string, values: Record<string, string | number>) 
   );
 }
 
-function getWordBoundary(text: string, approximatePosition: number) {
-  let position = Math.max(0, Math.min(text.length, approximatePosition));
-
-  while (position > 0 && position < text.length && !/\s/.test(text[position - 1])) {
-    position -= 1;
-  }
-
-  return position;
+function formatTime(seconds: number) {
+  if (!Number.isFinite(seconds)) return '--:--';
+  const safe = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(safe / 60);
+  return `${minutes}:${String(safe % 60).padStart(2, '0')}`;
 }
 
 function getPlayerRoot(target: EventTarget | null) {
   return target instanceof Element ? target.closest<HTMLElement>('[data-freetour-player]') : null;
 }
 
+function getAudio(root: HTMLElement) {
+  return root.querySelector<HTMLAudioElement>('[data-freetour-player-audio]');
+}
+
 export function mountFreetourSpeechPlayers({ container, locale, tracks, onStatus }: PlayerOptions) {
   const t = getPageTranslator(locale);
   const trackById = new Map(tracks.map((track) => [track.id, track]));
-  const supported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-  const view = createFreetourPlayerView(locale);
-  let sequence = 0;
-  let active: { track: FreetourNarration; root: HTMLElement; token: number } | null = null;
+  const roots = Array.from(container.querySelectorAll<HTMLElement>('[data-freetour-player]'));
+  let activeAudio: HTMLAudioElement | null = null;
 
-  const getTrack = (root: HTMLElement) => trackById.get(root.dataset.freetourPlayer ?? '');
-  const getRate = (root: HTMLElement) => Number(root.dataset.rate || 1);
-  const getPosition = (root: HTMLElement) => Number(root.dataset.position || 0);
+  const setState = (root: HTMLElement, state: 'loading' | 'idle' | 'playing' | 'paused' | 'finished' | 'error') => {
+    const track = trackById.get(root.dataset.freetourPlayer ?? '');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-freetour-player-toggle]');
+    const status = root.querySelector<HTMLElement>('[data-freetour-player-status]');
+    if (!track) return;
 
-  const cancelActive = (nextState: FreetourPlayerState) => {
-    if (!active) return;
-    sequence += 1;
-    window.speechSynthesis.cancel();
-    view.setState(active.root, active.track, nextState);
-    active = null;
-  };
+    const labels = {
+      loading: locale === 'es' ? 'Cargando audio…' : 'Loading audio…',
+      idle: t('freetours.player.ready'),
+      playing: t('freetours.player.playing'),
+      paused: t('freetours.player.paused'),
+      finished: t('freetours.player.finished'),
+      error: locale === 'es' ? 'No se pudo cargar el audio' : 'Audio could not be loaded',
+    };
 
-  const startPlayback = (root: HTMLElement, track: FreetourNarration) => {
-    if (!supported) {
-      view.setState(root, track, 'unsupported');
-      onStatus?.(t('freetours.unsupported'));
-      return;
+    root.dataset.state = state;
+    if (status) status.textContent = labels[state];
+    if (toggle) {
+      toggle.disabled = state === 'loading' || state === 'error';
+      toggle.setAttribute('aria-pressed', String(state === 'playing'));
+      toggle.setAttribute(
+        'aria-label',
+        interpolate(
+          t(state === 'playing' ? 'freetours.player.pauseLabel' : 'freetours.player.playLabel'),
+          { title: track.title }
+        )
+      );
     }
-
-    if (active) cancelActive('paused');
-    let position = getPosition(root);
-    if (root.dataset.state === 'finished' || position >= track.audioGuide.length) position = 0;
-
-    const token = ++sequence;
-    const utterance = new SpeechSynthesisUtterance(track.audioGuide.slice(position));
-    utterance.lang = locale === 'es' ? 'es-ES' : 'en-US';
-    utterance.rate = getRate(root);
-    active = { track, root, token };
-
-    utterance.addEventListener('boundary', (event) => {
-      if (active?.token !== token) return;
-      view.syncProgress(root, track, position + event.charIndex);
-    });
-    utterance.addEventListener('end', () => {
-      if (active?.token !== token) return;
-      view.syncProgress(root, track, track.audioGuide.length);
-      view.setState(root, track, 'finished');
-      onStatus?.(interpolate(t('freetours.finished'), { title: track.title }));
-      active = null;
-    });
-    utterance.addEventListener('error', () => {
-      if (active?.token !== token) return;
-      view.setState(root, track, 'unsupported');
-      onStatus?.(t('freetours.unsupported'));
-      active = null;
-    });
-
-    view.setState(root, track, 'playing');
-    onStatus?.(interpolate(t('freetours.playing'), { title: track.title }));
-    window.speechSynthesis.speak(utterance);
   };
 
-  const handleToggle = (root: HTMLElement, track: FreetourNarration) => {
-    if (active?.root === root && root.dataset.state === 'playing') {
-      window.speechSynthesis.pause();
-      view.setState(root, track, 'paused');
+  const syncProgress = (root: HTMLElement) => {
+    const audio = getAudio(root);
+    const range = root.querySelector<HTMLInputElement>('[data-freetour-player-progress]');
+    const elapsed = root.querySelector<HTMLElement>('[data-freetour-player-elapsed]');
+    const duration = root.querySelector<HTMLElement>('[data-freetour-player-duration]');
+    if (!audio) return;
+
+    const ratio = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.currentTime / audio.duration : 0;
+    if (range) {
+      range.value = String(Math.round(ratio * 1000));
+      range.setAttribute('aria-valuetext', `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`);
+    }
+    if (elapsed) elapsed.textContent = formatTime(audio.currentTime);
+    if (duration) duration.textContent = formatTime(audio.duration);
+  };
+
+  const pauseOthers = (audio: HTMLAudioElement) => {
+    roots.forEach((root) => {
+      const other = getAudio(root);
+      if (!other || other === audio || other.paused) return;
+      other.pause();
+      setState(root, 'paused');
+    });
+  };
+
+  const togglePlayback = async (root: HTMLElement) => {
+    const audio = getAudio(root);
+    const track = trackById.get(root.dataset.freetourPlayer ?? '');
+    if (!audio || !track) return;
+
+    if (!audio.paused) {
+      audio.pause();
+      setState(root, 'paused');
       onStatus?.(interpolate(t('freetours.paused'), { title: track.title }));
       return;
     }
 
-    if (active?.root === root && root.dataset.state === 'paused') {
-      window.speechSynthesis.resume();
-      view.setState(root, track, 'playing');
+    try {
+      pauseOthers(audio);
+      if (audio.ended) audio.currentTime = 0;
+      activeAudio = audio;
+      await audio.play();
+      setState(root, 'playing');
       onStatus?.(interpolate(t('freetours.playing'), { title: track.title }));
-      return;
+    } catch {
+      setState(root, 'error');
     }
-
-    startPlayback(root, track);
-  };
-
-  const handleSpeed = (root: HTMLElement, track: FreetourNarration) => {
-    const currentRate = getRate(root);
-    const nextRate = playbackRates[(playbackRates.indexOf(currentRate) + 1) % playbackRates.length];
-    const wasPlaying = active?.root === root && root.dataset.state === 'playing';
-
-    if (active?.root === root) cancelActive('paused');
-    view.syncSpeed(root, nextRate);
-    view.syncProgress(root, track, getPosition(root));
-    if (wasPlaying) startPlayback(root, track);
   };
 
   const handleClick = (event: Event) => {
     const target = event.target as HTMLElement;
     const root = getPlayerRoot(target);
-    const track = root ? getTrack(root) : undefined;
-    if (!root || !track) return;
+    if (!root) return;
 
-    if (target.closest('[data-freetour-player-toggle]')) handleToggle(root, track);
-    if (target.closest('[data-freetour-player-speed]')) handleSpeed(root, track);
+    if (target.closest('[data-freetour-player-toggle]')) {
+      void togglePlayback(root);
+      return;
+    }
+
+    const skip = target.closest<HTMLButtonElement>('[data-freetour-player-skip]');
+    if (skip) {
+      const audio = getAudio(root);
+      if (!audio) return;
+      audio.currentTime = Math.max(0, Math.min(audio.duration || Infinity, audio.currentTime + Number(skip.dataset.freetourPlayerSkip || 0)));
+      syncProgress(root);
+      return;
+    }
+
+    const speed = target.closest<HTMLButtonElement>('[data-freetour-player-speed]');
+    if (speed) {
+      const audio = getAudio(root);
+      if (!audio) return;
+      const next = playbackRates[(playbackRates.indexOf(audio.playbackRate) + 1) % playbackRates.length];
+      audio.playbackRate = next;
+      speed.textContent = `${String(next).replace('.', locale === 'es' ? ',' : '.')}×`;
+    }
   };
 
   const handleInput = (event: Event) => {
     const range = event.target;
     const root = getPlayerRoot(range);
-    const track = root ? getTrack(root) : undefined;
-    if (!(range instanceof HTMLInputElement) || !root || !track) return;
-    const position = getWordBoundary(
-      track.audioGuide,
-      (Number(range.value) / 1000) * track.audioGuide.length
-    );
-    view.syncProgress(root, track, position);
+    if (!(range instanceof HTMLInputElement) || !root) return;
+    const audio = getAudio(root);
+    if (!audio || !Number.isFinite(audio.duration)) return;
+    audio.currentTime = (Number(range.value) / 1000) * audio.duration;
+    syncProgress(root);
   };
 
-  const handleChange = (event: Event) => {
-    const range = event.target;
-    const root = getPlayerRoot(range);
-    const track = root ? getTrack(root) : undefined;
-    if (!(range instanceof HTMLInputElement) || !root || !track) return;
-    const wasPlaying = active?.root === root && root.dataset.state === 'playing';
-    if (active?.root === root) cancelActive('paused');
-    if (wasPlaying) startPlayback(root, track);
-    else view.setState(root, track, getPosition(root) > 0 ? 'paused' : 'idle');
-  };
+  roots.forEach((root) => {
+    const audio = getAudio(root);
+    const track = trackById.get(root.dataset.freetourPlayer ?? '');
+    if (!audio || !track) return;
 
-  container.querySelectorAll<HTMLElement>('[data-freetour-player]').forEach((root) => {
-    const track = getTrack(root);
-    if (!track) return;
-    root.dataset.rate = '1';
-    view.syncProgress(root, track, 0);
-    view.setState(root, track, supported ? 'idle' : 'unsupported');
-    if (!supported) {
-      root
-        .querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')
-        .forEach((control) => {
-          control.disabled = true;
-        });
+    setState(root, 'loading');
+    audio.playbackRate = 1;
+
+    audio.addEventListener('loadedmetadata', () => {
+      syncProgress(root);
+      setState(root, 'idle');
+    });
+    audio.addEventListener('canplay', () => {
+      if (root.dataset.state === 'loading') setState(root, 'idle');
+    });
+    audio.addEventListener('timeupdate', () => syncProgress(root));
+    audio.addEventListener('play', () => setState(root, 'playing'));
+    audio.addEventListener('pause', () => {
+      if (!audio.ended && root.dataset.state !== 'error') setState(root, audio.currentTime > 0 ? 'paused' : 'idle');
+    });
+    audio.addEventListener('ended', () => {
+      syncProgress(root);
+      setState(root, 'finished');
+      onStatus?.(interpolate(t('freetours.finished'), { title: track.title }));
+      if (activeAudio === audio) activeAudio = null;
+    });
+    audio.addEventListener('error', () => setState(root, 'error'));
+
+    if (audio.readyState >= 1) {
+      syncProgress(root);
+      setState(root, 'idle');
     }
   });
 
   container.addEventListener('click', handleClick);
   container.addEventListener('input', handleInput);
-  container.addEventListener('change', handleChange);
 
   return {
     reset() {
-      cancelActive('idle');
-      container.querySelectorAll<HTMLElement>('[data-freetour-player]').forEach((root) => {
-        const track = getTrack(root);
-        if (!track) return;
-        view.syncProgress(root, track, 0);
-        view.setState(root, track, supported ? 'idle' : 'unsupported');
+      roots.forEach((root) => {
+        const audio = getAudio(root);
+        if (!audio) return;
+        audio.pause();
+        audio.currentTime = 0;
+        syncProgress(root);
+        setState(root, audio.error ? 'error' : 'idle');
       });
+      activeAudio = null;
     },
     remove() {
-      cancelActive('idle');
+      roots.forEach((root) => getAudio(root)?.pause());
       container.removeEventListener('click', handleClick);
       container.removeEventListener('input', handleInput);
-      container.removeEventListener('change', handleChange);
+      activeAudio = null;
     },
   };
 }
