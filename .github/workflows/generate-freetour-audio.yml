@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'src/data/freetours/*.json'
+      - 'scripts/generate-freetour-audio.py'
+      - '.github/workflows/generate-freetour-audio.yml'
 
 permissions:
   contents: write
@@ -13,6 +15,7 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -24,48 +27,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check edge-tts
 
       - name: Generate Spanish and English MP3 files
-        run: |
-          python - <<'PY'
-          import asyncio
-          import json
-          from pathlib import Path
-          import edge_tts
-
-          source_dir = Path('src/data/freetours')
-          output_root = Path('public/audio/freetours')
-          voices = {'es': 'es-ES-AlvaroNeural', 'en': 'en-US-GuyNeural'}
-
-          async def generate(text: str, target: Path, voice: str):
-              target.parent.mkdir(parents=True, exist_ok=True)
-              if target.exists() and target.stat().st_size > 0:
-                  return
-              await edge_tts.Communicate(text, voice).save(str(target))
-
-          async def main():
-              tasks = []
-              for path in sorted(source_dir.glob('*.json')):
-                  data = json.loads(path.read_text(encoding='utf-8'))
-                  tour_id = data['id']
-                  for locale, voice in voices.items():
-                      introduction = data.get('introduction', {}).get(locale)
-                      if introduction:
-                          tasks.append(generate(
-                              introduction,
-                              output_root / locale / tour_id / 'introduction.mp3',
-                              voice,
-                          ))
-                      for place in data.get('places', []):
-                          text = place.get('audioGuide', {}).get(locale)
-                          if text:
-                              tasks.append(generate(
-                                  text,
-                                  output_root / locale / tour_id / f"{place['id']}.mp3",
-                                  voice,
-                              ))
-              await asyncio.gather(*tasks)
-
-          asyncio.run(main())
-          PY
+        run: python scripts/generate-freetour-audio.py
 
       - name: Commit generated audio
         run: |
