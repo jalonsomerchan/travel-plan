@@ -1,4 +1,7 @@
 import type { Locale } from '../../config/site';
+import antwerpHistoricCentre from '../../data/freetours/antwerp-historic-centre.json';
+import luxembourgHistoricCentre from '../../data/freetours/luxembourg-historic-centre.json';
+import lilleHistoricCentre from '../../data/freetours/lille-historic-centre.json';
 import amsterdamCanalsAndFreedom from '../../data/freetours/amsterdam-canals-and-freedom.json';
 import brusselsHistoricCentre from '../../data/freetours/brussels-historic-centre.json';
 import brusselsMarollesArtNouveau from '../../data/freetours/brussels-marolles-art-nouveau.json';
@@ -64,6 +67,9 @@ const freetourSources: FreetourSource[] = [
   brusselsMarollesArtNouveau,
   amsterdamCanalsAndFreedom,
   ghentHistoricCentre,
+  antwerpHistoricCentre,
+  luxembourgHistoricCentre,
+  lilleHistoricCentre,
 ];
 
 function getLocalizedText(value: LocalizedText, locale: Locale) {
