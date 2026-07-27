@@ -94,6 +94,7 @@ export function mountTripFreetourPage({ locale }: { locale: Locale }) {
         id: introductionTrack.id,
         title: introductionTrack.title,
         locale,
+        audioUrl: `${import.meta.env.BASE_URL}audio/freetours/${locale}/${freetour.id}/introduction.mp3`,
       });
     }
     if (count)
@@ -101,7 +102,7 @@ export function mountTripFreetourPage({ locale }: { locale: Locale }) {
     if (select) select.value = freetour.id;
     if (places) {
       places.innerHTML = freetour.places
-        .map((place) => renderFreetourPlace(place, locale))
+        .map((place) => renderFreetourPlace(place, locale, freetour.id))
         .join('');
     }
     if (content) {

@@ -6,6 +6,7 @@ interface PlayerMarkupOptions {
   id: string;
   title: string;
   locale: Locale;
+  audioUrl?: string;
 }
 
 function interpolate(template: string, values: Record<string, string | number>) {
@@ -25,7 +26,19 @@ function renderPlayIcon() {
     </svg>`;
 }
 
-export function renderFreetourPlayer({ id, title, locale }: PlayerMarkupOptions) {
+function renderHtml5Audio(audioUrl: string | undefined, title: string, playLabel: string) {
+  if (!audioUrl) return '';
+
+  return `
+    <div class="freetour-player__recording">
+      <p class="freetour-player__recording-label">MP3 · ${escapeHtml(title)}</p>
+      <audio aria-label="${escapeHtml(playLabel)}" controls preload="metadata" src="${escapeHtml(audioUrl)}">
+        Tu navegador no admite audio HTML5.
+      </audio>
+    </div>`;
+}
+
+export function renderFreetourPlayer({ id, title, locale, audioUrl }: PlayerMarkupOptions) {
   const t = getPageTranslator(locale);
   const playLabel = interpolate(t('freetours.player.playLabel'), { title });
   const seekLabel = interpolate(t('freetours.player.seekLabel'), { title });
@@ -52,5 +65,6 @@ export function renderFreetourPlayer({ id, title, locale }: PlayerMarkupOptions)
           </div>
         </div>
       </div>
+      ${renderHtml5Audio(audioUrl, title, playLabel)}
     </section>`;
 }
