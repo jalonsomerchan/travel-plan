@@ -12,13 +12,14 @@ function interpolate(template: string, values: Record<string, string | number>) 
   );
 }
 
-export function renderFreetourPlace(place: FreetourPlace, locale: Locale) {
+export function renderFreetourPlace(place: FreetourPlace, locale: Locale, freetourId: string) {
   const t = getPageTranslator(locale);
   const directionsLabel = interpolate(t('freetours.directionsLabel'), { title: place.title });
   const directionsUrl = getGoogleMapsDirectionsUrl(
     place.coordinates.latitude,
     place.coordinates.longitude
   );
+  const audioUrl = `${import.meta.env.BASE_URL}audio/freetours/${locale}/${freetourId}/${place.id}.mp3`;
 
   return `
     <details class="group overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-soft)]" data-freetour-place="${escapeHtml(place.id)}">
@@ -35,7 +36,7 @@ export function renderFreetourPlace(place: FreetourPlace, locale: Locale) {
         </div>
         <h4 class="mt-6 text-xs font-black uppercase tracking-[0.14em] text-[var(--color-text-soft)]">${escapeHtml(t('freetours.narration'))}</h4>
         <p class="mt-3 whitespace-pre-line text-sm leading-7 text-[var(--color-text-muted)]">${escapeHtml(place.audioGuide)}</p>
-        ${renderFreetourPlayer({ id: place.id, title: place.title, locale })}
+        ${renderFreetourPlayer({ id: place.id, title: place.title, locale, audioUrl })}
       </div>
     </details>`;
 }
