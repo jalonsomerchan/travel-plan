@@ -6,6 +6,7 @@ import type { Locale } from '../../config/site';
 import { getLocalizedPath, useTranslations } from '../../i18n/ui';
 import { getFreetours } from '../../lib/app/freetours';
 import '../../styles/freetour-player.css';
+import '../../styles/freetour-map.css';
 
 interface Props {
   locale: Locale;
@@ -114,7 +115,7 @@ const introductionHint =
           <h3 class="sr-only" id="freetour-map-title">{t('freetours.mapTitle')}</h3>
           <div class="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-raised)]">
             <div
-              class="trip-map-canvas trip-map-canvas--wide"
+              class="trip-map-canvas trip-map-canvas--wide min-h-[34rem]"
               data-freetour-map
               aria-label={t('freetours.mapLabel')}
               tabindex="-1"
