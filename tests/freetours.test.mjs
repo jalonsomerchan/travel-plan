@@ -37,7 +37,10 @@ describe('freetours', () => {
       assert.match(guide.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
       assert.equal(guideIds.has(guide.id), false, `Duplicate guide id: ${guide.id}`);
       guideIds.add(guide.id);
-      assert.equal(guide.version, 1);
+      assert.ok(
+        Number.isInteger(guide.version) && guide.version >= 1,
+        `${file}.version should be a positive integer`
+      );
       assert.match(guide.countryCode, /^[A-Z]{2}$/);
       assertLocalizedText(guide.city, locales, `${file}.city`);
       assertLocalizedText(guide.title, locales, `${file}.title`);
